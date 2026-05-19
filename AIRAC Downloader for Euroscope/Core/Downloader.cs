@@ -3,7 +3,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Windows;
 
-namespace AIRAC_Downloader_for_Euroscope.Code.Core
+namespace AIRAC_Downloader_for_Euroscope.Core
 {
     public static class AiracAutoInstaller
     {
