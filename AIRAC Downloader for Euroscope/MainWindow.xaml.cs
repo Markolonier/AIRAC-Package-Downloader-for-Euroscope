@@ -20,7 +20,8 @@ namespace AIRAC_Downloader_for_Euroscope
         {
             Instance = this;
             InitializeComponent();
-            OnNewConfigImport();
+
+            ConfigChecker();
 
             // Dialog Button Events
             PrimaryDialogButton.Click += (sender, e) =>
@@ -199,9 +200,16 @@ namespace AIRAC_Downloader_for_Euroscope
             }
         }
 
+        
+
+
+        // ------------------------------------------------------------------
+        // The following code is related to handling the configuration file, which is saving and loading the settings of the user.
+        // ------------------------------------------------------------------
+
+        // This method is called when the user clicks the "Save Settings" button. It collects all the settings from the UI, creates a Config object and exports it into a JSON file using the ConfigControl.
         public void OnSaveRequested()
         {
-            ConfigControl config = new();
             ConfigControl.Config newConfig = new();
 
             //Euroscope Settings
@@ -218,7 +226,12 @@ namespace AIRAC_Downloader_for_Euroscope
             }
             foreach (var sound in EuroscopeSettigs.Sounds) if (sound.IsEnabled)
             {
-                newConfig.thisES.Sounds.Add((sound.SoundFile, EuroscopeSettingsControl.SoundTypes.IndexOf(sound.SoundType)));
+                PackageInputs.EuroscopeInputs.Sound soundData = new()
+                {
+                    SoundPath = sound.SoundFile,
+                    SoundType = EuroscopeSettingsControl.SoundTypes.IndexOf(sound.SoundType) + 1
+                };
+                newConfig.thisES.Sounds.Add(soundData);
             }
 
             //VCCS Setup
@@ -236,10 +249,36 @@ namespace AIRAC_Downloader_for_Euroscope
             newConfig.thisAN.Package = (string)AeroNavSettings.Package.SelectedValue;
             newConfig.thisAN.Folder = (string)AeroNavSettings.PackageFolder.Text;
 
-            config.ExportIntoJson(newConfig);
+            ConfigControl.ExportIntoJson(newConfig);
         }
 
-        private void OnNewConfigImport()
+        // This method is called when the application starts. It checks if there is an old configuration file from a previous version of the AIRAC Downloader for Euroscope, and if so, it asks the user if they want to update it to the new format. If the user agrees, it tries to update the old config file and then imports the settings into the UI.
+        private async void ConfigChecker()
+        {
+            if (ConfigControl.ExistsOldConfig())
+            {
+                EnqueueDisplayDialog("An old configuration file from a previous version of the AIRAC Downloader for Euroscope was found. Do you want to update it to the new format? (Recommended, otherwise some or all of your old settings will not be available)", false, DialogButtons.YesNo,
+                    () =>
+                    {
+                        try
+                        {
+                            ConfigControl.UpdateOldConfigs();
+                            ConfigImportHandler();
+                        }
+                        catch (Exception ex)
+                        {
+                            EnqueueDisplayDialog($"Error while updating old config file:\n\n{ex.Message}\n\nYou could disregard previous settings and start fresh with the new version, but if you want to keep them, please create a new config file and copy the old settings into the new format. If you need help with this, please contact the developer.", true, DialogButtons.Close);
+                        }
+                    }
+                );
+            }
+            else
+            {
+                ConfigImportHandler();
+            }
+        }
+        // This method is called to import the settings from the configuration file into the UI. It reads the config file using the ConfigControl, and if it is not null, it sets all the UI elements according to the values in the config file.
+        private async Task ConfigImportHandler()
         {
             ConfigControl.Config newConfig = ConfigControl.ImportControl();
             
@@ -267,15 +306,15 @@ namespace AIRAC_Downloader_for_Euroscope
                 EuroscopeSettigs.CheckHoppie.IsChecked = newConfig.thisES.Hoppie != null;
                 EuroscopeSettigs.Hoppie.Password = newConfig.thisES.Hoppie != null ? newConfig.thisES.Hoppie : string.Empty;
 
-                foreach ((string Sound, int Soundtype) Sound in newConfig.thisES.Sounds)
+                foreach (PackageInputs.EuroscopeInputs.Sound Sound in newConfig.thisES.Sounds)
                 {
-                    string name = EuroscopeSettingsControl.SoundTypes[Sound.Item2];
+                    string name = EuroscopeSettingsControl.SoundTypes[Sound.SoundType - 1];
 
                     EuroscopeSettigs.Sounds.Add(new EuroscopeSettingsControl.SoundEntry
                     {
                         IsSelected = false,
                         IsEnabled = true,
-                        SoundFile = Sound.Item1,
+                        SoundFile = Sound.SoundPath,
                         SoundType = name
                     });
                 }
@@ -317,6 +356,11 @@ namespace AIRAC_Downloader_for_Euroscope
 
 
                 //AeroNav Setup
+                while(AeroNavSettings.VACC.Items.Count == 0 || AeroNavSettings.Package.Items.Count == 0)
+                {
+                    // wait for the aero nav settings to load the vaccs and packages
+                    await Task.Delay(500);
+                }
                 AeroNavSettings.VACC.SelectedValue = newConfig.thisAN.VACC != null ? newConfig.thisAN.VACC : string.Empty;
                 AeroNavSettings.Package.SelectedValue = newConfig.thisAN.Package != null ? newConfig.thisAN.Package : string.Empty;
                 AeroNavSettings.PackageFolder.Text = newConfig.thisAN.Folder != null ? newConfig.thisAN.Folder : string.Empty;
