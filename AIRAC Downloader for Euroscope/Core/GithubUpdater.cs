@@ -3,7 +3,7 @@ using System.IO;
 using System.Net.Http;
 using System.Text.Json;
 
-namespace AIRAC_Downloader_for_Euroscope.Core
+namespace AIRAC_Downloader_for_Euroscope.Code.Core
 {
     internal class GithubUpdater
     {
@@ -29,7 +29,7 @@ namespace AIRAC_Downloader_for_Euroscope.Core
             using var client = new HttpClient();
             client.DefaultRequestHeaders.UserAgent.ParseAdd("AppUpdater");
 
-            /*// Download json from Github API
+            // Download json from Github API
             var json = await client.GetStringAsync(RepoUrl);
             
             // Create GithubRelease data
@@ -37,8 +37,7 @@ namespace AIRAC_Downloader_for_Euroscope.Core
             Debug.WriteLine(JsonSerializer.Serialize<GithubRelease>(CurrentRelease));
 
             // Return true if update is available
-            return CurrentRelease.tag_name;*/
-            return "v3.0.0";
+            return CurrentRelease.tag_name;
         }
 
         public async void DownloadUpdate()
@@ -123,10 +122,10 @@ namespace AIRAC_Downloader_for_Euroscope.Core
                 FileName = "cmd.exe",
                 Arguments = $"/C powershell -NoProfile -ExecutionPolicy Bypass -Command \"{psCommand}\"",
                 CreateNoWindow = false,
-                UseShellExecute = false,
+                UseShellExecute = true,
             });
 
-            Process.GetCurrentProcess().Kill();
+            Environment.Exit(0);
         }
     }
 }

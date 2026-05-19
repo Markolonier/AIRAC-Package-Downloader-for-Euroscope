@@ -15,8 +15,6 @@ namespace AIRAC_Downloader_for_Euroscope.Core
         private TaskCompletionSource<bool> _watcher = new();
         private FileSystemWatcher? watcher;
 
-        private readonly PackageInputs input;
-
         private readonly string BaseUrl = "https://files.aero-nav.com/";
 
         private readonly string ICAO;
@@ -24,11 +22,8 @@ namespace AIRAC_Downloader_for_Euroscope.Core
         private readonly string TargetFolder;
         public string ExtractedDir { get; private set; }
 
-        private string GetDownloadUrl() => BaseUrl + ICAO;
-
-        public DownloadWatcher(PackageInputs Input, string ICAO, string targetFolder, string? DownloadFolder, string? BaseUrl)
+        public DownloadWatcher(string ICAO, string targetFolder, string? DownloadFolder, string? BaseUrl)
         {
-            this.input = input;
             this.ICAO = ICAO;
             this.TargetFolder = targetFolder;
             
@@ -47,17 +42,15 @@ namespace AIRAC_Downloader_for_Euroscope.Core
             Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
         }
 
-        public FileSystemWatcher StartWatcherAndInject()
+        public Task StartWatcher()
         {
-            this.watcher = new FileSystemWatcher
+            watcher = new FileSystemWatcher(this.DownloadFolder, "*.zip")
             {
-                Path = this.DownloadFolder,
-                NotifyFilter = NotifyFilters.LastWrite,
-                Filter = "*.zip",
+                EnableRaisingEvents = true,
                 IncludeSubdirectories = false
             };
 
-            this.watcher.Changed += async (s, e) =>
+            watcher.Changed += async (s, e) =>
             {
                 try
                 {
@@ -85,7 +78,8 @@ namespace AIRAC_Downloader_for_Euroscope.Core
                     // Extract (overwrite)
                     try
                     {
-                        ZipFile.ExtractToDirectory(sourceArchiveFileName: e.FullPath, destinationDirectoryName: this.ExtractedDir, overwriteFiles: true);
+                        ZipFile.ExtractToDirectory(e.FullPath, this.ExtractedDir, overwriteFiles: true);
+                        File.Delete(e.FullPath);
                     }
                     catch (IOException)
                     {
@@ -93,22 +87,21 @@ namespace AIRAC_Downloader_for_Euroscope.Core
                         await Task.Delay(500);
                         ZipFile.ExtractToDirectory(e.FullPath, this.ExtractedDir, overwriteFiles: true);
                     }
-                    File.Delete(e.FullPath);
 
                     // Stop watching
-                    this.watcher.EnableRaisingEvents = false;
-
-                    Injector.InjectAllDatas(this.input, this.ICAO);
+                    watcher.EnableRaisingEvents = false;
                 }
                 catch (Exception ex)
                 {
-                    this.watcher.EnableRaisingEvents = false;
                     _watcher.TrySetException(ex);
                 }
+
             };
-            watcher.EnableRaisingEvents = true;
-            return this.watcher;
+
+            return _watcher.Task;
         }
+
+
 
         private static async Task<bool> WaitForFileAvailable(string path, TimeSpan timeout)
         {
@@ -134,8 +127,10 @@ namespace AIRAC_Downloader_for_Euroscope.Core
                     }
 
                     // Try open exclusively
-                    using (FileStream stream = new FileInfo(path).Open(FileMode.Open, FileAccess.Read, FileShare.None)) { }
-                    return true;
+                    using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
+                    {
+                        if (fs.Length > 0) return true;
+                    }
                 }
                 catch
                 {
@@ -145,7 +140,5 @@ namespace AIRAC_Downloader_for_Euroscope.Core
             }
             return false;
         }
-
-        
     }
 }
