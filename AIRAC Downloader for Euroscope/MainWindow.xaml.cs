@@ -21,6 +21,22 @@ namespace AIRAC_Downloader_for_Euroscope
             Instance = this;
             InitializeComponent();
             OnNewConfigImport();
+
+            // Dialog Button Events
+            PrimaryDialogButton.Click += (sender, e) =>
+            {
+                PrimaryDialogButtonAction?.Invoke();
+            };
+            SecondaryDialogButton.Click += (sender, e) =>
+            {
+                SecondaryDialogButtonAction?.Invoke();
+            };
+            // When the dialog is closed, show the next one in the queue if there is one.
+            MainDialogHost.DialogClosed += async (sender, e) =>
+            {
+                await Task.Delay(1); // small delay to ensure that the dialog is fully closed before trying to show the next one, otherwise the Buttons are disabled in the next dialog.
+                ShowDisplayDialog();
+            };
         }
 
         private async void Download_Click(object sender, RoutedEventArgs e)
@@ -61,48 +77,124 @@ namespace AIRAC_Downloader_for_Euroscope
                         .ToList(),
 
 
-                vccsNickname: VccsSettings.CheckNickname.IsChecked == true ? VccsSettings.Nickname.Text : null,
-                g2aptt: VccsSettings.CheckG2A.IsChecked == true ? VccsSettings.G2aPttKey.Value.Code : null,
-                g2gptt: VccsSettings.CheckG2G.IsChecked == true ? VccsSettings.G2gPttKey.Value.Code : null,
-                captureMode: VccsSettings.CheckCaptureMode.IsChecked == true ? VccsSettings.CaptureMode.Text : null,
-                captureDevice: VccsSettings.CheckCaptureDevice.IsChecked == true ? VccsSettings.CaptureDevice.Text : null,
-                playbackMode: VccsSettings.CheckPlaybackMode.IsChecked == true ? VccsSettings.PlaybackMode.Text : null,
-                playbackDevice: VccsSettings.CheckPlaybackDevice.IsChecked == true ? VccsSettings.PlaybackDevice.Text : null
-            );
+        // ------------------------------------------------------------------
+        // The following code is related to handling the display dialog, which is used to show messages to the user and ask for confirmation when needed.
+        // It uses a queue to handle multiple dialogs that might be triggered in a short time, so they are shown one after the other without overlapping.
+        // ------------------------------------------------------------------
+        // This method shows the next dialog in the queue if there is one and if the current dialog is not already open.
+        // It sets the icon, text, button visibility, button content and button actions according to the data of the dialog that is being shown.
+        private void ShowDisplayDialog()
+        {
+            if (!MainDialogHost.IsOpen && DisplayQueue.Count > 0)
+            {
+                DisplayStruct displayData;
+                if (DisplayQueue.TryDequeue(out displayData))
+                {
+                    DialogHostIcon.Kind = displayData.Icon;
+                    DialogHostText.Text = displayData.Text;
             
-            Injector.InjectAllDatas(injectionData, downloader.ExtractedDir);
+                    PrimaryDialogButton.Visibility = displayData.PrimaryButtonIsVisible ? Visibility.Visible : Visibility.Collapsed;
+                    PrimaryDialogButton.IsEnabled = PrimaryDialogButton.Visibility == Visibility.Visible;
+                    PrimaryDialogButton.Content = displayData.PrimaryButtonContent;
+                    PrimaryDialogButtonAction = displayData.PrimaryButtonAction;
 
-            ShowSnackbar("Download and Injection successful! You can now start Euroscope with the new AIRAC cycle", false);
+                    SecondaryDialogButton.Visibility = displayData.SecondaryButtonIsVisible ? Visibility.Visible : Visibility.Collapsed;
+                    SecondaryDialogButton.IsEnabled = SecondaryDialogButton.Visibility == Visibility.Visible;
+                    SecondaryDialogButton.Content = displayData.SecondaryButtonContent;
+                    SecondaryDialogButtonAction = displayData.SecondaryButtonAction;
+
+                    MainDialogHost.IsOpen = true;
+        }
+            }
         }
 
-        private void ShowSnackbar(string text, bool error)
+        // This queue holds the dialogs that are waiting to be shown.
+        private ConcurrentQueue<DisplayStruct> DisplayQueue = new();
+        // Each dialog is represented by a DisplayStruct, which contains all the necessary data to show the dialog correctly.
+        private struct DisplayStruct
         {
+            public PackIconKind Icon;
+            public string Text;
+            public bool PrimaryButtonIsVisible;
+            public string PrimaryButtonContent;
+            public Action PrimaryButtonAction;
+            public bool SecondaryButtonIsVisible;
+            public string SecondaryButtonContent;
+            public Action SecondaryButtonAction;
         }
-            
-        private void ShowDisplayDialog(string text, bool error)
+        // This enum is used to specify the type of buttons that should be shown in the dialog, which also to some extent determines the icon that is shown.
+        public enum DialogButtons
         {
-            if (error) 
+            Close,
+            RetryClose,
+            YesNo
+        }
+        // These variables hold the actions that should be executed when the primary or secondary button of the dialog is clicked. They are set when the dialog is shown and executed when the buttons are clicked, after which they are cleared.
+        Action PrimaryDialogButtonAction;
+        Action SecondaryDialogButtonAction;
+            
+        /// <summary>
+        /// Adds a Dialog display request to the internal queue and configures icon, buttons and associated actions.
+        /// </summary>
+        /// <remarks>
+        /// The Request is added to a queue; if no dialog is currently open and the queue only contains this request,
+        /// the dialog will be displayed immediately,
+        /// otherwise it will be shown after the current dialog is closed and the next one in the queue is processed.
+        /// </remarks>
+        /// <param name="text">Shown Dialogtext.</param>
+        /// <param name="isError">Set to true if the dialog should display an error icon.</param>
+        /// <param name="buttons">Specifies the buttons to be displayed (e.g., Close, YesNo) and their associated content.</param>
+        /// <param name="primaryButtonAction">Optional action to be executed when the primary button is clicked.</param>
+        /// <param name="secondaryButtonAction">Optional action to be executed when the secondary button is clicked.</param>
+        public async void EnqueueDisplayDialog(string text,bool isError, DialogButtons buttons, 
+            Action primaryButtonAction = null, Action secondaryButtonAction = null)
+        {
+            DisplayStruct displayStruct = new DisplayStruct();
                 DownloadStatusIcon.Kind = PackIconKind.AlertDecagram;
 
-            else
-                DownloadStatusIcon.Kind = PackIconKind.ExclamationThick;
-            
-            DownloadStatusText.Text = text;
-            DownloadStatus.IsOpen = true;
-        }
-
-
-        public void ToggleDownloadButton()
-        {
-            if (AeroNavSettings.Package.SelectedIndex != -1 &&
-                !string.IsNullOrEmpty(AeroNavSettings.PackageFolder.Text))
+            displayStruct.Text = text;
+            if(isError)
             {
-                this.Download.IsEnabled = true;
-                this.DownloadButtonText.Text = $"Download {AeroNavSettings.availablePackages[AeroNavSettings.Package.SelectedIndex].PackageName} now";
+                displayStruct.Icon = PackIconKind.AlertDecagram;
             }
             else
             {
-                this.Download.IsEnabled = false;
+                displayStruct.Icon = buttons == DialogButtons.Close ? PackIconKind.Information : PackIconKind.QuestionMark;
+            }
+            
+            if (buttons == DialogButtons.Close)
+            {
+                displayStruct.PrimaryButtonContent = "Close";
+                displayStruct.PrimaryButtonIsVisible = true;
+                displayStruct.SecondaryButtonContent = "Whoops how did you see this? You shouldn't!";
+                displayStruct.SecondaryButtonIsVisible = false;
+        }
+            else if (buttons == DialogButtons.RetryClose)
+        {
+                displayStruct.PrimaryButtonContent = "Retry";
+                displayStruct.PrimaryButtonIsVisible = true;
+                displayStruct.SecondaryButtonContent = "Close";
+                displayStruct.SecondaryButtonIsVisible = true;
+            }
+            else if (buttons == DialogButtons.YesNo)
+            {
+                displayStruct.PrimaryButtonContent = "Yes";
+                displayStruct.PrimaryButtonIsVisible = true;
+                displayStruct.SecondaryButtonContent = "No";
+                displayStruct.SecondaryButtonIsVisible = true;
+            }
+
+            displayStruct.PrimaryButtonAction = primaryButtonAction;
+            displayStruct.SecondaryButtonAction = secondaryButtonAction;
+
+
+            DisplayQueue.Enqueue(displayStruct);
+
+            // if the dialog is not already open and there is only one dialog in the queue (the one that was just added), show it.
+            // Otherwise, it will be shown once the current dialog is closed and the next one in the queue is processed.
+            if (!MainDialogHost.IsOpen && DisplayQueue.Count == 1)
+            {
+                ShowDisplayDialog();
                 this.DownloadButtonText.Text = "Download not possible. Select Folder and Package in AeroNav first";
             }
         }
