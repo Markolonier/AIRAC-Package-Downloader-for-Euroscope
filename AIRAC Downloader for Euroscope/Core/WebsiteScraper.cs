@@ -1,6 +1,7 @@
 ﻿using System.Net.Http;
+using System.Windows.Documents;
 
-namespace AIRAC_Downloader_for_Euroscope.Code.Core
+namespace AIRAC_Downloader_for_Euroscope.Core
 {
     public class WebsiteScraper
     {
@@ -28,14 +29,20 @@ namespace AIRAC_Downloader_for_Euroscope.Code.Core
         /// <returns>The HtmlDocument Object</returns>
         private static HtmlAgilityPack.HtmlDocument GetHtmlCode(string Url)
         {
-            using (var client = new HttpClient())
+            try
             {
-                var WebText = Task.Run(() => client.GetStringAsync(Url)).GetAwaiter().GetResult();
-                var HtmlCode = new HtmlAgilityPack.HtmlDocument();
-                HtmlCode.LoadHtml(WebText);
-                return HtmlCode;
+                using (var client = new HttpClient())
+                {
+                    var WebText = Task.Run(() => client.GetStringAsync(Url)).GetAwaiter().GetResult();
+                    var HtmlCode = new HtmlAgilityPack.HtmlDocument();
+                    HtmlCode.LoadHtml(WebText);
+                    return HtmlCode;
+                }
             }
-            
+            catch (Exception ex)
+            {
+                throw;
+            }
         }
 
 
@@ -43,13 +50,19 @@ namespace AIRAC_Downloader_for_Euroscope.Code.Core
         ///     Creates a List of all vACCs available in AeroNav GNG
         /// </summary>
         /// <returns>Returns a List of VaccContent Objects</returns>
-        public List<VaccContent> GetVaccList()
+        public List<VaccContent>? GetVaccList()
         {
             List<VaccContent> VACCs = new ();
-            
-            // Download HTML Website content
-            HtmlAgilityPack.HtmlDocument HtmlCode = GetHtmlCode(Website);
-
+            HtmlAgilityPack.HtmlDocument HtmlCode = null;
+            try
+            {
+                // Download HTML Website content
+                HtmlCode = GetHtmlCode(Website);
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
             //Select Table in HTML Document containing all vACCs
             var table = HtmlCode.DocumentNode.SelectSingleNode("//table[@class='table table-striped table-hover']");
 

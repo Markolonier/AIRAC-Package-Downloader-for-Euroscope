@@ -1,77 +1,9 @@
 ﻿using System.IO;
 
-namespace AIRAC_Downloader.Code.Core
+namespace AIRAC_Downloader_for_Euroscope.Core
 {
     public class Injector
     {
-
-
-        //Class to be used for injection
-        public class Data
-        {
-            public Euroscope thisES { get; set; } = new();
-            public VCCS thisVCCS { get; set; } = new();
-            
-            // Constructor
-            public Data(
-                string? callsign = null, string? realname = null, string? certificate= null, string? password = null, int? facility = null, int? rating = null, string? hoppie = null, List<string>? plugins = null, List<Euroscope.Sound>? Sounds = null,
-                string? vccsNickname = null, uint? g2aptt = null, uint? g2gptt = null, string? captureMode = null, string? captureDevice = null, string? playbackMode = null, string? playbackDevice = null
-            )
-            {
-                this.thisES.Callsign = callsign;
-                this.thisES.Realname = realname;
-                this.thisES.Certificate = certificate;
-                this.thisES.Password = password;
-                this.thisES.Facility = facility;
-                this.thisES.Rating = rating;
-                this.thisES.Hoppie = hoppie;
-                this.thisES.Plugins = plugins;
-                this.thisES.Sounds = Sounds;
-
-                this.thisVCCS.Nickname = vccsNickname;
-                this.thisVCCS.G2Aptt = g2aptt;
-                this.thisVCCS.G2Gptt = g2gptt;
-                this.thisVCCS.CaptureMode = captureMode;
-                this.thisVCCS.CaptureDevice = captureDevice;
-                this.thisVCCS.PlaybackMode = playbackMode;
-                this.thisVCCS.PlaybackDevice = playbackDevice;
-
-            }
-
-            //Injection content
-            public class Euroscope
-            {
-
-                public string? Callsign { get; set; }
-                public string? Realname { get; set; }
-                public string? Certificate { get; set; }
-                public string? Password { get; set; }
-                public int? Facility { get; set; }
-                public int? Rating { get; set; }
-                public string? Hoppie { get; set; }
-                public List<string>? Plugins { get; set; } = [];
-
-                public class Sound
-                {
-                    public string? SoundPath { get; set; }
-                    public int? SoundType { get; set; }
-                }
-
-                public List<Sound> Sounds { get; set; } = new();
-            }
-
-            public class VCCS
-            {
-                public string? Nickname { get; set; }
-                public uint? G2Aptt { get; set; }
-                public uint? G2Gptt { get; set; }
-                public string? CaptureMode { get; set; }
-                public string? CaptureDevice { get; set; }
-                public string? PlaybackMode { get; set; }
-                public string? PlaybackDevice { get; set; }
-            }
-        }
-
         /// <summary>
         /// Shows the Highest index of an keyWord in a prf file.
         /// e.g.:
@@ -83,7 +15,7 @@ namespace AIRAC_Downloader.Code.Core
         /// <param name="content">String of the prf file</param>
         /// <param name="keyWord">keyWord where the highest index is required of</param>
         /// <returns>Int of the highest Keyword</returns>
-        private static int GetHighestIndex(string content,  string keyWord)
+        private static int GetHighestIndex(string content, string keyWord)
         {
 
             //Splitting the content to receive ["0 \Link\to\first.dll", "1 \Link\to\second.dll", "2 \Link\to\third.dll"] need to parse the integer before the first whitespace
@@ -108,12 +40,12 @@ namespace AIRAC_Downloader.Code.Core
         /// <summary>
         /// Injects all Data into the unpacked package
         /// </summary>
-        /// <param name="toInject"></param>
+        /// <param name="ToInject"></param>
         /// <param name="PackageFolder"></param>
-        public static void InjectAllDatas(Data toInject, string PackageFolder)
+        public static void InjectAllDatas(PackageInputs ToInject, string ICAO)
         {
             //List of all Profiles
-            string[] files = Directory.GetFiles(PackageFolder, "*.prf", SearchOption.AllDirectories);
+            string[] files = Directory.GetFiles(ToInject.thisAN.Package, "*.prf", SearchOption.AllDirectories);
 
             
             string GeneralProfileString = ""; //Content to be injected into all Profiles
@@ -122,69 +54,69 @@ namespace AIRAC_Downloader.Code.Core
             GeneralProfileString += $"LastSession\tconnecttype\t0{Environment.NewLine}";
             GeneralProfileString += $"LastSession\tserver\tAUTOMATIC{Environment.NewLine}";
             
-            if (toInject.thisES.Sounds is not null && toInject.thisES.Sounds.Count > 0)
+            if (ToInject.thisES.Sounds is not null && ToInject.thisES.Sounds.Count > 0)
             {
-                foreach (var sound in toInject.thisES.Sounds)
+                foreach (var sound in ToInject.thisES.Sounds)
                 {
                     GeneralProfileString += $"Sounds\tSound{sound.SoundType}\t{sound.SoundPath}{Environment.NewLine}";
                 }
             }
 
-            if (toInject.thisES.Callsign is not null)
+            if (ToInject.thisES.Callsign is not null)
             {
-                GeneralProfileString += $"LastSession\tcallsign\t{toInject.thisES.Callsign}{Environment.NewLine}";
+                GeneralProfileString += $"LastSession\tcallsign\t{ToInject.thisES.Callsign}{Environment.NewLine}";
             }
-            if (toInject.thisES.Realname is not null)
+            if (ToInject.thisES.Realname is not null)
             {
-                GeneralProfileString += $"LastSession\trealname\t{toInject.thisES.Realname}{Environment.NewLine}";
+                GeneralProfileString += $"LastSession\trealname\t{ToInject.thisES.Realname}{Environment.NewLine}";
             }
-            if (toInject.thisES.Certificate is not null)
+            if (ToInject.thisES.Certificate is not null)
             {
-                GeneralProfileString += $"LastSession\tcertificate\t{toInject.thisES.Certificate}{Environment.NewLine}";
+                GeneralProfileString += $"LastSession\tcertificate\t{ToInject.thisES.Certificate}{Environment.NewLine}";
             }
-            if (toInject.thisES.Password is not null)
+            if (ToInject.thisES.Password is not null)
             {
-                GeneralProfileString += $"LastSession\tpassword\t{toInject.thisES.Password}{Environment.NewLine}";
+                GeneralProfileString += $"LastSession\tpassword\t{ToInject.thisES.Password}{Environment.NewLine}";
             }
-            if (toInject.thisES.Facility is not null)
+            if (ToInject.thisES.Facility is not null)
             {
-                GeneralProfileString += $"LastSession\tfacility\t{toInject.thisES.Facility}{Environment.NewLine}";
+                GeneralProfileString += $"LastSession\tfacility\t{ToInject.thisES.Facility}{Environment.NewLine}";
             }
-            if (toInject.thisES.Rating is not null)
+            if (ToInject.thisES.Rating is not null)
             {
-                GeneralProfileString += $"LastSession\trating\t{toInject.thisES.Rating}{Environment.NewLine}";
+                GeneralProfileString += $"LastSession\trating\t{ToInject.thisES.Rating}{Environment.NewLine}";
             }
 
 
 
             //VCCS Content
-            if (toInject.thisVCCS.Nickname is not null)
+            if (ToInject.thisVCCS.Nickname is not null)
             {
-                GeneralProfileString += $"TeamSpeakVccs\tTs3NickName\t{toInject.thisVCCS.Nickname}{Environment.NewLine}";
+                GeneralProfileString += $"TeamSpeakVccs\tTs3NickName\t{ToInject.thisVCCS.Nickname}{Environment.NewLine}";
             }
-            if (toInject.thisVCCS.G2Aptt is not null)
+            if (ToInject.thisVCCS.G2Aptt != 0)
             {
-                GeneralProfileString += $"TeamSpeakVccs\tTs3G2APtt\t{toInject.thisVCCS.G2Aptt}{Environment.NewLine}";
+                GeneralProfileString += $"TeamSpeakVccs\tTs3G2APtt\t{ToInject.thisVCCS.G2Aptt}{Environment.NewLine}";
             }
-            if (toInject.thisVCCS.G2Gptt is not null)
+            if (ToInject.thisVCCS.G2Gptt != 0)
             {
-                GeneralProfileString += $"TeamSpeakVccs\tTs3G2GPtt\t{toInject.thisVCCS.G2Gptt}{Environment.NewLine}";
+                GeneralProfileString += $"TeamSpeakVccs\tTs3G2GPtt\t{ToInject.thisVCCS.G2Gptt}{Environment.NewLine}";
             }
-            if (toInject.thisVCCS.PlaybackMode is not null)
+            if (ToInject.thisVCCS.PlaybackMode is not null)
             {
-                GeneralProfileString += $"TeamSpeakVccs\tPlaybackMode\t{toInject.thisVCCS.PlaybackMode}{Environment.NewLine}";
+                GeneralProfileString += $"TeamSpeakVccs\tPlaybackMode\t{ToInject.thisVCCS.PlaybackMode}{Environment.NewLine}";
             }
-            if (toInject.thisVCCS.PlaybackDevice is not null)
+            if (ToInject.thisVCCS.PlaybackDevice is not null)
             {
-                GeneralProfileString += $"TeamSpeakVccs\tPlaybackDevice\t{toInject.thisVCCS.PlaybackDevice}{Environment.NewLine}";
+                GeneralProfileString += $"TeamSpeakVccs\tPlaybackDevice\t{ToInject.thisVCCS.PlaybackDevice}{Environment.NewLine}";
             }
-            if (toInject.thisVCCS.CaptureMode is not null)
+            if (ToInject.thisVCCS.CaptureMode is not null)
             {
-                GeneralProfileString += $"TeamSpeakVccs\tCaptureMode\t{toInject.thisVCCS.CaptureMode}{Environment.NewLine}";
+                GeneralProfileString += $"TeamSpeakVccs\tCaptureMode\t{ToInject.thisVCCS.CaptureMode}{Environment.NewLine}";
             }
-            if (toInject.thisVCCS.CaptureDevice is not null)
+            if (ToInject.thisVCCS.CaptureDevice is not null)
             {
-                GeneralProfileString += $"TeamSpeakVccs\tCaptureDevice\t{toInject.thisVCCS.CaptureDevice}{Environment.NewLine}";
+                GeneralProfileString += $"TeamSpeakVccs\tCaptureDevice\t{ToInject.thisVCCS.CaptureDevice}{Environment.NewLine}";
             }
 
 
@@ -200,13 +132,13 @@ namespace AIRAC_Downloader.Code.Core
                 string PerProfileString = GeneralProfileString;
 
                 //Add Plugins to PerProfileString if Plugins selected
-                if (toInject.thisES.Plugins is not null && toInject.thisES.Plugins.Count > 0)
+                if (ToInject.thisES.Plugins is not null && ToInject.thisES.Plugins.Count > 0)
                 {
                     string Content = File.ReadAllText(file);
 
                     int PluginsCount = GetHighestIndex(Content, "Plugins\tPlugin");
                     
-                    foreach (string plugin in toInject.thisES.Plugins)
+                    foreach (string plugin in ToInject.thisES.Plugins)
                     {
                         PluginsCount++;
                         PerProfileString += $"Plugins\tPlugin{PluginsCount}\t{plugin}{Environment.NewLine}";
@@ -221,9 +153,9 @@ namespace AIRAC_Downloader.Code.Core
 
 
             //Hoppie
-            if (toInject.thisES.Hoppie is not null)
+            if (ToInject.thisES.Hoppie is not null)
             {
-                var all_folders = Directory.GetDirectories(PackageFolder, "*", SearchOption.AllDirectories);
+                var all_folders = Directory.GetDirectories(ToInject.thisAN.Package, "*", SearchOption.AllDirectories);
                 
                 foreach (string folder in all_folders)
                 {
@@ -232,7 +164,7 @@ namespace AIRAC_Downloader.Code.Core
                         var template = Path.Combine(folder, "TopSkyCPDLChoppieCode.template.txt");
                         if (File.Exists(template)) File.Delete(template);
 
-                        File.WriteAllText(template, toInject.thisES.Hoppie);
+                        File.WriteAllText(template, ToInject.thisES.Hoppie);
 
                     }
                 }

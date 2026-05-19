@@ -46,7 +46,9 @@
                  Margin="0,7,0,0"
                  materialDesign:HintAssist.Hint="Nickname"
                  IsEnabled="False"
-                 Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
+                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                 Text="{Binding UserInputs.CurrentDatas.thisVCCS.Nickname}"
+                 />
         
         <!--G2A PTT-->
         <CheckBox x:Name="CheckG2A"

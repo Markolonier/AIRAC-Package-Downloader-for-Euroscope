@@ -1,4 +1,4 @@
-﻿using AIRAC_Downloader_for_Euroscope.Code.Core;
+﻿using AIRAC_Downloader_for_Euroscope.Core;
 using Microsoft.Win32;
 using System.Collections.ObjectModel;
 using System.IO;
@@ -31,22 +31,33 @@ namespace AIRAC_Downloader_for_Euroscope
         {
             string currentItem = (string)VACC.SelectedValue;
             VaccList.Clear();
-            
-            WebsiteScraper scraper = new();
-            availableVaccs = scraper.GetVaccList();
-            foreach (var vACC in availableVaccs)
-            {
-                VaccList.Add(vACC.ICAO + " || " + vACC.VaccName);
-            }
 
-            VACC.IsEnabled = true;
-            if(currentItem != null)
+            WebsiteScraper scraper = new();
+            try
             {
-                VACC.SelectedValue = currentItem;
+
+                availableVaccs = scraper.GetVaccList();
+                if (availableVaccs != null)
+                {
+                    foreach (var vACC in availableVaccs)
+                    {
+                        VaccList.Add(vACC.ICAO + " || " + vACC.VaccName);
+                    }
+
+                    VACC.IsEnabled = true;
+                    if (currentItem != null)
+                    {
+                        VACC.SelectedValue = currentItem;
+                    }
+                    else { VACC.SelectedIndex = 0; }
+                    changedVaccSelection(null, null);
+                    VACC.SelectionChanged += changedVaccSelection;
+                }
             }
-            else { VACC.SelectedIndex = 0; }
-            changedVaccSelection(null, null);
-            VACC.SelectionChanged += changedVaccSelection;
+            catch (Exception ex)
+            {
+                MainWindow.Instance.EnqueueDisplayDialog($"Error while retrieving the VACC's maybe you are offline?\n\n {ex.Message}", true, MainWindow.DialogButtons.RetryClose, () => { InitVaccList(); });
+            }
         }
 
 
