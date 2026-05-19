@@ -186,7 +186,6 @@ namespace AIRAC_Downloader_for_Euroscope
             Action primaryButtonAction = null, Action secondaryButtonAction = null)
         {
             DisplayStruct displayStruct = new DisplayStruct();
-                DownloadStatusIcon.Kind = PackIconKind.AlertDecagram;
 
             displayStruct.Text = text;
             if(isError)
