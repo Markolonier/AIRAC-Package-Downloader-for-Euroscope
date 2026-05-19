@@ -12,19 +12,22 @@
         <WindowChrome GlassFrameThickness="1" CornerRadius="0" CaptionHeight="0" UseAeroCaptionButtons="False" ResizeBorderThickness="7"/>
     </WindowChrome.WindowChrome>
 
-    <materialDesign:DialogHost x:Name="DownloadStatus"
+    <materialDesign:DialogHost x:Name="MainDialogHost"
                                VerticalAlignment="Center"
                                ApplyBlurBackground="True"
                                BlurRadius="{Binding ElementName=BlurRadiusSlider, Path=Value}"
                                CloseOnClickAway="True"
-                               Identifier="sampleDialog6">
+                               Identifier="MainDialogHost">
         <materialDesign:DialogHost.DialogContent>
             <StackPanel MaxWidth="500">
                 <DockPanel>
-                    <materialDesign:PackIcon Name="DownloadStatusIcon" Margin="10,10,0,10"/>
-                    <TextBlock Name="DownloadStatusText" Margin="10" TextWrapping="Wrap"/>
+                    <materialDesign:PackIcon Name="DialogHostIcon" Margin="10,10,0,10"/>
+                    <TextBlock Name="DialogHostText" Margin="10" TextWrapping="Wrap"/>
                 </DockPanel>
-                <Button HorizontalAlignment="Center" Command="{x:Static materialDesign:DialogHost.CloseDialogCommand}" Content="Close" IsCancel="True" Style="{StaticResource MaterialDesignFlatButton}" Margin="0,0,0,10"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Button x:Name="PrimaryDialogButton" HorizontalAlignment="Center" Command="{x:Static materialDesign:DialogHost.CloseDialogCommand}" Content="Close" IsCancel="True" Style="{StaticResource MaterialDesignFlatButton}" Margin="0,0,0,10"/>
+                    <Button x:Name="SecondaryDialogButton" HorizontalAlignment="Center" Command="{x:Static materialDesign:DialogHost.CloseDialogCommand}" Content="Close" IsCancel="True" Style="{StaticResource MaterialDesignFlatButton}" Margin="0,0,0,10"/>
+            </StackPanel>
             </StackPanel>
         </materialDesign:DialogHost.DialogContent>
         
