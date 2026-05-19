@@ -13,7 +13,6 @@
     </WindowChrome.WindowChrome>
 
     <materialDesign:DialogHost x:Name="MainDialogHost"
-                               VerticalAlignment="Center"
                                ApplyBlurBackground="True"
                                BlurRadius="{Binding ElementName=BlurRadiusSlider, Path=Value}"
                                CloseOnClickAway="True"
