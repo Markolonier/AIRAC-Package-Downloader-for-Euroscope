@@ -1,8 +1,6 @@
-﻿using AIRAC_Downloader.Code.Core;
-using AIRAC_Downloader_for_Euroscope.Code.Core;
 using AIRAC_Downloader_for_Euroscope.Core;
 using MaterialDesignThemes.Wpf;
-using System.IO.Packaging;
+using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
@@ -77,7 +75,7 @@ namespace AIRAC_Downloader_for_Euroscope
 
         private async void Download_Click(object sender, RoutedEventArgs e)
         {
-            ShowDisplayDialog(text:"Please download the .zip-File into your default Download Folder. The rest will be done automatically", false);
+            EnqueueDisplayDialog(text: "Please download the .zip-File into your default Download Folder. The rest will be done automatically", false, DialogButtons.Close);
             DownloadWatcher downloader = new(ICAO: AeroNavSettings.availablePackages[AeroNavSettings.Package.SelectedIndex].ICAO,
                 targetFolder: AeroNavSettings.PackageFolder.Text,
                 null,
@@ -91,7 +89,7 @@ namespace AIRAC_Downloader_for_Euroscope
             }
             catch (Exception ex)
             {
-                ShowDisplayDialog(ex.Message, true);
+                EnqueueDisplayDialog(ex.Message, true, DialogButtons.Close);
             }
 
 
@@ -182,7 +180,7 @@ namespace AIRAC_Downloader_for_Euroscope
         /// <param name="buttons">Specifies the buttons to be displayed (e.g., Close, YesNo) and their associated content.</param>
         /// <param name="primaryButtonAction">Optional action to be executed when the primary button is clicked.</param>
         /// <param name="secondaryButtonAction">Optional action to be executed when the secondary button is clicked.</param>
-        public async void EnqueueDisplayDialog(string text,bool isError, DialogButtons buttons, 
+        public async void EnqueueDisplayDialog(string text, bool isError, DialogButtons buttons, 
             Action primaryButtonAction = null, Action secondaryButtonAction = null)
         {
             DisplayStruct displayStruct = new DisplayStruct();
