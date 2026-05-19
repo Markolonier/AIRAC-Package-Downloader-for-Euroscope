@@ -138,10 +138,10 @@
                     </ScrollViewer>
                 </TabItem>
             </TabControl>
-            <Button x:Name="Download" Grid.Row="2" Height="57" Style="{StaticResource MaterialDesignFlatMidBgButton}" Click="Download_Click">
+            <Button x:Name="Download" Grid.Row="2" Height="57" Style="{StaticResource MaterialDesignFlatMidBgButton}" IsEnabled="False" Click="Download_Click">
                 <StackPanel Orientation="Horizontal">
                     <materialDesign:PackIcon Kind="DownloadBox" Height="30" Width="30" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="DownloadButtonText" Text="Download" Margin="10,0,0,0" VerticalAlignment="Center"  Style="{StaticResource MaterialDesignHeadline5TextBlock}"/>
+                    <TextBlock x:Name="DownloadButtonText" Text="Download not possible. Select Folder and Package in AeroNav first" Margin="10,0,0,0" VerticalAlignment="Center"  Style="{StaticResource MaterialDesignHeadline5TextBlock}"/>
                 </StackPanel>
             </Button>
         </Grid>
