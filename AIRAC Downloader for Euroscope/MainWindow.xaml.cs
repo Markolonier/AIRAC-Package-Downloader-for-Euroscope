@@ -59,6 +59,22 @@ namespace AIRAC_Downloader_for_Euroscope
             }
         }
 
+        // This method checks if the necessary conditions for enabling the download button are met (a package is selected and a local folder is specified), and enables or disables the button accordingly. It also updates the text of the button to reflect the current package.
+        public void ToggleDownloadButton()
+        {
+            if (AeroNavSettings.Package.SelectedIndex != -1 &&
+                !string.IsNullOrEmpty(AeroNavSettings.PackageFolder.Text))
+            {
+                this.Download.IsEnabled = true;
+                this.DownloadButtonText.Text = $"Download now: {AeroNavSettings.availablePackages[AeroNavSettings.Package.SelectedIndex].PackageName}";
+            }
+            else
+            {
+                this.Download.IsEnabled = false;
+                this.DownloadButtonText.Text = "Download not possible. Select Folder and Package in AeroNav first";
+            }
+        }
+
         private async void Download_Click(object sender, RoutedEventArgs e)
         {
             ShowDisplayDialog(text:"Please download the .zip-File into your default Download Folder. The rest will be done automatically", false);
