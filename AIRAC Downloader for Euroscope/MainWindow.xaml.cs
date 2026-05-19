@@ -14,6 +14,7 @@ namespace AIRAC_Downloader_for_Euroscope
     /// </summary>
     public partial class MainWindow : Window
     {
+        private static readonly string SoftwareVersion = "v3.0.0";
         public static MainWindow Instance { get; private set; }
 
         public MainWindow()
@@ -21,6 +22,9 @@ namespace AIRAC_Downloader_for_Euroscope
             Instance = this;
             InitializeComponent();
 
+            TitleTextBlock.Text = $"AIRAC Downloader for Euroscope {SoftwareVersion.ToUpper()}";
+
+            GithubUpdate();
             ConfigChecker();
 
             // Dialog Button Events
@@ -38,6 +42,21 @@ namespace AIRAC_Downloader_for_Euroscope
                 await Task.Delay(1); // small delay to ensure that the dialog is fully closed before trying to show the next one, otherwise the Buttons are disabled in the next dialog.
                 ShowDisplayDialog();
             };
+        }
+
+        private async void GithubUpdate()
+        {
+            GithubUpdater updater = new();
+            string currentVersion = await updater.CheckUpdates();
+            if (currentVersion != SoftwareVersion && currentVersion != null)
+            {
+                EnqueueDisplayDialog($"A new version of the AIRAC Downloader for Euroscope is available! Current version: {SoftwareVersion}, latest version: {currentVersion}.{Environment.NewLine} Should it be downloaded and installed now?", false, DialogButtons.YesNo,
+                    () =>
+                    {
+                        updater.DownloadUpdate();
+                    }
+                    );
+            }
         }
 
         private async void Download_Click(object sender, RoutedEventArgs e)
