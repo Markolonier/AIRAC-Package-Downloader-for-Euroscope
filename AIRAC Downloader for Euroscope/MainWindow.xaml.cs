@@ -45,16 +45,30 @@ namespace AIRAC_Downloader_for_Euroscope
         private async void GithubUpdate()
         {
             GithubUpdater updater = new();
-            string currentVersion = await updater.CheckUpdates();
-            if (currentVersion != SoftwareVersion && currentVersion != null)
+            GithubUpdater.GithubRelease currentVersion = null;
+            try
             {
-                EnqueueDisplayDialog($"A new version of the AIRAC Downloader for Euroscope is available! Current version: {SoftwareVersion}, latest version: {currentVersion}.{Environment.NewLine} Should it be downloaded and installed now?", false, DialogButtons.YesNo,
+                currentVersion = await updater.CheckUpdates();
+            }
+            catch (Exception ex)
+            {
+                EnqueueDisplayDialog($"Error while trying to check for new Github Releases\n\n{ex.Message}", true, DialogButtons.RetryClose, () => { GithubUpdate(); });
+            }
+            if (currentVersion.tag_name != SoftwareVersion && currentVersion != null)
+                {
+                    EnqueueDisplayDialog($"A new version of the AIRAC Downloader for Euroscope is available!\nCurrent version: {SoftwareVersion}, latest version: {currentVersion.tag_name}.\n\nShould it be downloaded and installed now?\n\nGithub Release Notes:\n{currentVersion.body}", false, DialogButtons.YesNo,
                     () =>
                     {
+                            try
+                            {
                         updater.DownloadUpdate();
                     }
-                    );
+                            catch (Exception ex)
+                            {
+                                EnqueueDisplayDialog($"Error while trying to download the update:\n\n{ex.Message}", true, DialogButtons.Close);
             }
+                        });
+        }
         }
 
         // This method checks if the necessary conditions for enabling the download button are met (a package is selected and a local folder is specified), and enables or disables the button accordingly. It also updates the text of the button to reflect the current package.
@@ -228,7 +242,6 @@ namespace AIRAC_Downloader_for_Euroscope
             if (!MainDialogHost.IsOpen && DisplayQueue.Count == 1)
             {
                 ShowDisplayDialog();
-                this.DownloadButtonText.Text = "Download not possible. Select Folder and Package in AeroNav first";
             }
         }
 
@@ -420,7 +433,7 @@ namespace AIRAC_Downloader_for_Euroscope
         {
             RestoreIfMoved = false;
         }
-        private void Window_MouseMove(object sender, MouseEventArgs e)
+        private void Window_MouseMove(object sender, System.Windows.Input.MouseEventArgs e)
         {
             if (RestoreIfMoved)
             {
