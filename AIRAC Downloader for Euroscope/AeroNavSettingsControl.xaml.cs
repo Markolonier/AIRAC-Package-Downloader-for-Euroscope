@@ -1,4 +1,4 @@
-﻿using AIRAC_Downloader_for_Euroscope.Code.Core;
+﻿using AIRAC_Downloader_for_Euroscope.Core;
 using Microsoft.Win32;
 using System.Collections.ObjectModel;
 using System.IO;
@@ -27,26 +27,37 @@ namespace AIRAC_Downloader_for_Euroscope
         }
 
 
-        private void InitVaccList()
+        private async void InitVaccList()
         {
             string currentItem = (string)VACC.SelectedValue;
             VaccList.Clear();
             
             WebsiteScraper scraper = new();
-            availableVaccs = scraper.GetVaccList();
+            try
+            {
+
+                availableVaccs = WebsiteScraper.GetVaccList();
+                if (availableVaccs != null)
+                {
             foreach (var vACC in availableVaccs)
             {
                 VaccList.Add(vACC.ICAO + " || " + vACC.VaccName);
             }
 
             VACC.IsEnabled = true;
-            if(currentItem != null)
+                    if (currentItem != null)
             {
                 VACC.SelectedValue = currentItem;
             }
             else { VACC.SelectedIndex = 0; }
             changedVaccSelection(null, null);
             VACC.SelectionChanged += changedVaccSelection;
+        }
+            }
+            catch (Exception ex)
+            {
+                MainWindow.Instance.EnqueueDisplayDialog($"Error while retrieving the VACC's maybe you are offline?\n\n {ex.Message}", true, MainWindow.DialogButtons.RetryClose, () => { InitVaccList(); });
+            }
         }
 
 
@@ -58,11 +69,11 @@ namespace AIRAC_Downloader_for_Euroscope
             if (VACC.SelectedIndex != -1)
             {
                 currentItem = (string)Package.SelectedValue;
-                availablePackages = scraper.GetPacksList(availableVaccs[VACC.SelectedIndex].ICAO);
+                availablePackages = WebsiteScraper.GetPacksList(availableVaccs[VACC.SelectedIndex].ICAO);
             }
             else
             {
-                availablePackages = scraper.GetPacksList(availableVaccs[0].ICAO);
+                availablePackages = WebsiteScraper.GetPacksList(availableVaccs[0].ICAO);
             }
 
 
