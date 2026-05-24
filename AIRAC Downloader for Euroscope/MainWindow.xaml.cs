@@ -105,25 +105,7 @@ namespace AIRAC_Downloader_for_Euroscope
             {
                 EnqueueDisplayDialog(ex.Message, true, DialogButtons.Close);
             }
-
-
-            Injector.Data injectionData = new(
-                callsign: EuroscopeSettigs.CheckCallsign.IsChecked == true ? EuroscopeSettigs.Callsign.Text : null,
-                realname: EuroscopeSettigs.CheckRealName.IsChecked == true ? EuroscopeSettigs.RealName.Text : null,
-                certificate: EuroscopeSettigs.CheckCertificate.IsChecked == true ? EuroscopeSettigs.Certificate.Text : null,
-                password: EuroscopeSettigs.CheckPassword.IsChecked == true ? EuroscopeSettigs.Password.Password : null,
-                facility: EuroscopeSettigs.CheckFacility.IsChecked == true ? EuroscopeSettigs.Facility.SelectedIndex : null,
-                rating: EuroscopeSettigs.CheckRating.IsChecked == true ? EuroscopeSettigs.Rating.SelectedIndex : null,
-                hoppie: EuroscopeSettigs.CheckHoppie.IsChecked == true ? EuroscopeSettigs.Hoppie.Password : null,
-                plugins: EuroscopeSettigs.Plugins
-                        .Where(p => p.IsEnabled)
-                        .Select(p => p.PluginPath)
-                        .ToList(),
-                Sounds: EuroscopeSettigs.Sounds
-                        .Where(s => s.IsEnabled)
-                        .Select(s => new Injector.Data.Euroscope.Sound { SoundPath = s.SoundFile, SoundType = EuroscopeSettingsControl.SoundTypes.IndexOf(s.SoundType) + 1 })
-                        .ToList(),
-
+        }
 
         // ------------------------------------------------------------------
         // The following code is related to handling the display dialog, which is used to show messages to the user and ask for confirmation when needed.
@@ -257,36 +239,9 @@ namespace AIRAC_Downloader_for_Euroscope
         {
             ConfigControl.Config newConfig = new();
 
-            //Euroscope Settings
-            newConfig.thisES.Callsign = (bool)EuroscopeSettigs.CheckCallsign.IsChecked ? EuroscopeSettigs.Callsign.Text : null;
-            newConfig.thisES.Realname = (bool)EuroscopeSettigs.CheckRealName.IsChecked ? EuroscopeSettigs.RealName.Text : null;
-            newConfig.thisES.Certificate = (bool)EuroscopeSettigs.CheckCertificate.IsChecked ? EuroscopeSettigs.Certificate.Text : null;
-            newConfig.thisES.Password = (bool)EuroscopeSettigs.CheckPassword.IsChecked ? EuroscopeSettigs.Password.Password : null;
-            newConfig.thisES.Facility = (bool)EuroscopeSettigs.CheckFacility.IsChecked ? (string)EuroscopeSettigs.Facility.SelectedValue : null;
-            newConfig.thisES.Rating = (bool)EuroscopeSettigs.CheckRating.IsChecked ? (string)EuroscopeSettigs.Rating.SelectedValue : null;
-            newConfig.thisES.Hoppie = (bool)EuroscopeSettigs.CheckHoppie.IsChecked ? EuroscopeSettigs.Hoppie.Password : null;
-            foreach(var plugin in EuroscopeSettigs.Plugins) if (plugin.IsEnabled)
-            {
-                newConfig.thisES.Plugins.Add(plugin.PluginPath);
-            }
-            foreach (var sound in EuroscopeSettigs.Sounds) if (sound.IsEnabled)
-            {
-                PackageInputs.EuroscopeInputs.Sound soundData = new()
-                {
-                    SoundPath = sound.SoundFile,
-                    SoundType = EuroscopeSettingsControl.SoundTypes.IndexOf(sound.SoundType) + 1
-                };
-                newConfig.thisES.Sounds.Add(soundData);
-            }
-
-            //VCCS Setup
-            newConfig.thisVCCS.Nickname = (bool)VccsSettings.CheckNickname.IsChecked ? VccsSettings.Nickname.Text : null;
-            newConfig.thisVCCS.G2Aptt = (bool)VccsSettings.CheckG2A.IsChecked && VccsSettings.G2aPttKey != null ? VccsSettings.G2aPttKey.Value.Code : 0;
-            newConfig.thisVCCS.G2Gptt = (bool)VccsSettings.CheckG2G.IsChecked && VccsSettings.G2gPttKey != null ? VccsSettings.G2gPttKey.Value.Code : 0;
-            newConfig.thisVCCS.CaptureMode = (bool)VccsSettings.CheckCaptureMode.IsChecked ? (string)VccsSettings.CaptureMode.SelectedValue : null;
-            newConfig.thisVCCS.CaptureDevice = (bool)VccsSettings.CheckCaptureDevice.IsChecked ? (string)VccsSettings.CaptureDevice.SelectedValue : null;
-            newConfig.thisVCCS.PlaybackMode = (bool)VccsSettings.CheckPlaybackMode.IsChecked ? (string)VccsSettings.PlaybackMode.SelectedValue : null;
-            newConfig.thisVCCS.PlaybackDevice = (bool)VccsSettings.CheckPlaybackDevice.IsChecked ? (string)VccsSettings.PlaybackDevice.SelectedValue : null;
+            // Load new Configs with current settings from the UI
+            newConfig.thisES = EuroscopeSettigs.StoreInputs();
+            newConfig.thisVCCS = VccsSettings.StoreInputs();
 
 
             //AeroNav Setup
@@ -329,79 +284,12 @@ namespace AIRAC_Downloader_for_Euroscope
             
             if(newConfig != null)
             {
-                //Euroscope Setup
-                EuroscopeSettigs.CheckCallsign.IsChecked = newConfig.thisES.Callsign != null;
-                EuroscopeSettigs.Callsign.Text = newConfig.thisES.Callsign != null ? newConfig.thisES.Callsign : string.Empty;
-
-                EuroscopeSettigs.CheckRealName.IsChecked = newConfig.thisES.Realname != null;
-                EuroscopeSettigs.RealName.Text = newConfig.thisES.Realname != null ? newConfig.thisES.Realname : string.Empty;
-                
-                EuroscopeSettigs.CheckCertificate.IsChecked = newConfig.thisES.Certificate != null;
-                EuroscopeSettigs.Certificate.Text = newConfig.thisES.Certificate != null ? newConfig.thisES.Certificate : string.Empty;
-                
-                EuroscopeSettigs.CheckPassword.IsChecked = newConfig.thisES.Password != null;
-                EuroscopeSettigs.Password.Password = newConfig.thisES.Password != null ? newConfig.thisES.Password : string.Empty;
-                
-                EuroscopeSettigs.CheckFacility.IsChecked = newConfig.thisES.Facility != null;
-                EuroscopeSettigs.Facility.SelectedValue = newConfig.thisES.Facility != null ? newConfig.thisES.Facility : string.Empty;
-                
-                EuroscopeSettigs.CheckRating.IsChecked = newConfig.thisES.Rating != null;
-                EuroscopeSettigs.Rating.SelectedValue = newConfig.thisES.Rating != null ? newConfig.thisES.Rating : string.Empty;
-                
-                EuroscopeSettigs.CheckHoppie.IsChecked = newConfig.thisES.Hoppie != null;
-                EuroscopeSettigs.Hoppie.Password = newConfig.thisES.Hoppie != null ? newConfig.thisES.Hoppie : string.Empty;
-
-                foreach (PackageInputs.EuroscopeInputs.Sound Sound in newConfig.thisES.Sounds)
-                {
-                    string name = EuroscopeSettingsControl.SoundTypes[Sound.SoundType - 1];
-
-                    EuroscopeSettigs.Sounds.Add(new EuroscopeSettingsControl.SoundEntry
-                    {
-                        IsSelected = false,
-                        IsEnabled = true,
-                        SoundFile = Sound.SoundPath,
-                        SoundType = name
-                    });
-                }
-
-                foreach (string plugin in newConfig.thisES.Plugins)
-                {
-                    EuroscopeSettigs.Plugins.Add(new EuroscopeSettingsControl.PluginEntry
-                    {
-                        IsSelected = false,
-                        IsEnabled = true,
-                        PluginPath = plugin,
-                    });
-                }
-
-
-                //VCCS Setup
-                VccsSettings.CheckNickname.IsChecked = newConfig.thisVCCS.Nickname != null;
-                VccsSettings.Nickname.Text = newConfig.thisVCCS.Nickname != null ? newConfig.thisVCCS.Nickname : string.Empty;
-                
-                VccsSettings.CheckG2A.IsChecked = newConfig.thisVCCS.G2Aptt != 0;
-                VccsSettings.G2aPttKey = newConfig.thisVCCS.G2Aptt != 0 ? KeyboardListener.GetKeyFromCode(newConfig.thisVCCS.G2Aptt) : null;
-                VccsSettings.G2A.Content = VccsSettings.G2aPttKey != null ? $"G2A PTT: {VccsSettings.G2aPttKey.Value.Name}" : "G2A PTT: Not set";
-
-                VccsSettings.CheckG2G.IsChecked = newConfig.thisVCCS.G2Gptt != 0;
-                VccsSettings.G2gPttKey = newConfig.thisVCCS.G2Aptt != 0 ? KeyboardListener.GetKeyFromCode(newConfig.thisVCCS.G2Gptt) : null;
-                VccsSettings.G2G.Content = VccsSettings.G2gPttKey != null ? $"G2G PTT: {VccsSettings.G2gPttKey.Value.Name}" : "G2G PTT: Not set";
-
-                VccsSettings.CheckCaptureMode.IsChecked = newConfig.thisVCCS.CaptureMode != null;
-                VccsSettings.CaptureMode.SelectedValue = newConfig.thisVCCS.CaptureMode != null ? newConfig.thisVCCS.CaptureMode : string.Empty;
-                
-                VccsSettings.CheckCaptureDevice.IsChecked = newConfig.thisVCCS.CaptureDevice != null;
-                VccsSettings.CaptureDevice.SelectedValue = newConfig.thisVCCS.CaptureDevice != null ? newConfig.thisVCCS.CaptureDevice : string.Empty;
-                
-                VccsSettings.CheckPlaybackMode.IsChecked = newConfig.thisVCCS.PlaybackMode != null;
-                VccsSettings.PlaybackMode.SelectedValue = newConfig.thisVCCS.PlaybackMode != null ? newConfig.thisVCCS.PlaybackMode : string.Empty;
-                
-                VccsSettings.CheckPlaybackDevice.IsChecked = newConfig.thisVCCS.PlaybackDevice != null;
-                VccsSettings.PlaybackDevice.SelectedValue = newConfig.thisVCCS.PlaybackDevice != null ? newConfig.thisVCCS.PlaybackDevice : string.Empty;
+                EuroscopeSettigs.LoadInputs(newConfig.thisES);
+                VccsSettings.LoadInputs(newConfig.thisVCCS);
 
 
                 //AeroNav Setup
-                while(AeroNavSettings.VACC.Items.Count == 0 || AeroNavSettings.Package.Items.Count == 0)
+                while (AeroNavSettings.VACC.Items.Count == 0 || AeroNavSettings.Package.Items.Count == 0)
                 {
                     // wait for the aero nav settings to load the vaccs and packages
                     await Task.Delay(500);
