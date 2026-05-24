@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using AIRAC_Downloader_for_Euroscope.Core;
+using System.IO;
 
 namespace AIRAC_Downloader.Code.Core
 {
@@ -94,11 +95,11 @@ namespace AIRAC_Downloader.Code.Core
             {
                 GeneralProfileString += $"TeamSpeakVccs\tTs3NickName\t{toInject.thisVCCS.Nickname}{Environment.NewLine}";
             }
-            if (toInject.thisVCCS.G2Aptt is not null)
+            if (toInject.thisVCCS.G2Aptt != 0)
             {
                 GeneralProfileString += $"TeamSpeakVccs\tTs3G2APtt\t{toInject.thisVCCS.G2Aptt}{Environment.NewLine}";
             }
-            if (toInject.thisVCCS.G2Gptt is not null)
+            if (toInject.thisVCCS.G2Gptt != 0)
             {
                 GeneralProfileString += $"TeamSpeakVccs\tTs3G2GPtt\t{toInject.thisVCCS.G2Gptt}{Environment.NewLine}";
             }
