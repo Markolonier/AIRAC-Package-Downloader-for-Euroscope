@@ -4,74 +4,6 @@ namespace AIRAC_Downloader.Code.Core
 {
     public class Injector
     {
-
-
-        //Class to be used for injection
-        public class Data
-        {
-            public Euroscope thisES { get; set; } = new();
-            public VCCS thisVCCS { get; set; } = new();
-            
-            // Constructor
-            public Data(
-                string? callsign = null, string? realname = null, string? certificate= null, string? password = null, int? facility = null, int? rating = null, string? hoppie = null, List<string>? plugins = null, List<Euroscope.Sound>? Sounds = null,
-                string? vccsNickname = null, uint? g2aptt = null, uint? g2gptt = null, string? captureMode = null, string? captureDevice = null, string? playbackMode = null, string? playbackDevice = null
-            )
-            {
-                this.thisES.Callsign = callsign;
-                this.thisES.Realname = realname;
-                this.thisES.Certificate = certificate;
-                this.thisES.Password = password;
-                this.thisES.Facility = facility;
-                this.thisES.Rating = rating;
-                this.thisES.Hoppie = hoppie;
-                this.thisES.Plugins = plugins;
-                this.thisES.Sounds = Sounds;
-
-                this.thisVCCS.Nickname = vccsNickname;
-                this.thisVCCS.G2Aptt = g2aptt;
-                this.thisVCCS.G2Gptt = g2gptt;
-                this.thisVCCS.CaptureMode = captureMode;
-                this.thisVCCS.CaptureDevice = captureDevice;
-                this.thisVCCS.PlaybackMode = playbackMode;
-                this.thisVCCS.PlaybackDevice = playbackDevice;
-
-            }
-
-            //Injection content
-            public class Euroscope
-            {
-
-                public string? Callsign { get; set; }
-                public string? Realname { get; set; }
-                public string? Certificate { get; set; }
-                public string? Password { get; set; }
-                public int? Facility { get; set; }
-                public int? Rating { get; set; }
-                public string? Hoppie { get; set; }
-                public List<string>? Plugins { get; set; } = [];
-
-                public class Sound
-                {
-                    public string? SoundPath { get; set; }
-                    public int? SoundType { get; set; }
-                }
-
-                public List<Sound> Sounds { get; set; } = new();
-            }
-
-            public class VCCS
-            {
-                public string? Nickname { get; set; }
-                public uint? G2Aptt { get; set; }
-                public uint? G2Gptt { get; set; }
-                public string? CaptureMode { get; set; }
-                public string? CaptureDevice { get; set; }
-                public string? PlaybackMode { get; set; }
-                public string? PlaybackDevice { get; set; }
-            }
-        }
-
         /// <summary>
         /// Shows the Highest index of an keyWord in a prf file.
         /// e.g.:
@@ -83,7 +15,7 @@ namespace AIRAC_Downloader.Code.Core
         /// <param name="content">String of the prf file</param>
         /// <param name="keyWord">keyWord where the highest index is required of</param>
         /// <returns>Int of the highest Keyword</returns>
-        private static int GetHighestIndex(string content,  string keyWord)
+        private static int GetHighestIndex(string content, string keyWord)
         {
 
             //Splitting the content to receive ["0 \Link\to\first.dll", "1 \Link\to\second.dll", "2 \Link\to\third.dll"] need to parse the integer before the first whitespace
@@ -110,7 +42,7 @@ namespace AIRAC_Downloader.Code.Core
         /// </summary>
         /// <param name="toInject"></param>
         /// <param name="PackageFolder"></param>
-        public static void InjectAllDatas(Data toInject, string PackageFolder)
+        public static void InjectAllDatas(PackageInputs toInject, string PackageFolder)
         {
             //List of all Profiles
             string[] files = Directory.GetFiles(PackageFolder, "*.prf", SearchOption.AllDirectories);
