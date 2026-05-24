@@ -23,133 +23,76 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition/>
         </Grid.RowDefinitions>
-        <CheckBox x:Name="CheckEnableAll"
-                  Content="Enable all"
-                  Grid.Row="0"
-                  Grid.Column="0"
-                  Grid.ColumnSpan="2"
-                  Click="CheckEnableAll_Checked"/>
 
         <!--Callsign-->
-        <CheckBox x:Name="CheckCallsign"
-                  Grid.Column="0"
-                  Grid.Row="1"
-                  Margin="0,7,0,0"
-                  HorizontalAlignment="Center"
-                  Checked="CheckCallsign_Toggled"
-                  Unchecked="CheckCallsign_Toggled"/>
         <TextBox x:Name="Callsign"
                  Grid.Column="1"
                  Grid.Row="1"
                  Margin="0,7,0,0"
                  materialDesign:HintAssist.Hint="Callsign"
-                 IsEnabled="False"
+                 Text="{Binding CurrentInputs.Callsign, Mode=TwoWay}"
                  Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
 
         <!--Realname-->
-        <CheckBox x:Name="CheckRealName"
-                  Grid.Column="0"
-                  Grid.Row="2"
-                  Margin="0,7,0,0"
-                  HorizontalAlignment="Center"
-                  Checked="CheckRealName_Toggled"
-                  Unchecked="CheckRealName_Toggled"/>
         <TextBox x:Name="RealName"
                  Grid.Column="1"
                  Grid.Row="2"
                  Margin="0,7,0,0"
                  materialDesign:HintAssist.Hint="Realname"
-                 IsEnabled="False"
+                 Text="{Binding CurrentInputs.Realname, Mode=TwoWay}"
                  Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
 
         <!--Certificate-->
-        <CheckBox x:Name="CheckCertificate"
-                  Grid.Column="0"
-                  Grid.Row="3"
-                  Margin="0,7,0,0"
-                  HorizontalAlignment="Center"
-                  Checked="CheckCertificate_Toggled"
-                  Unchecked="CheckCertificate_Toggled"/>
         <TextBox x:Name="Certificate"
                  Grid.Column="1"
                  Grid.Row="3"
                  Margin="0,7,0,0"
                  materialDesign:HintAssist.Hint="Certificate"
-                 IsEnabled="False"
+                 Text="{Binding CurrentInputs.Certificate, Mode=TwoWay}"
                  Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
 
         <!--Password-->
-        <CheckBox x:Name="CheckPassword"
-                  Grid.Column="0"
-                  Grid.Row="4"
-                  Margin="0,7,0,0"
-                  HorizontalAlignment="Center"
-                  Checked="CheckPassword_Toggled"
-                  Unchecked="CheckPassword_Toggled"/>
         <PasswordBox x:Name="Password"
                      Grid.Column="1"
                      Grid.Row="4"
                      Margin="0,7,0,0"
                      materialDesign:HintAssist.Hint="Password"
                      materialDesign:TextFieldAssist.HasClearButton="True"
-                     materialDesign:PasswordBoxAssist.Password="{Binding Password2, Mode=TwoWay}"
-                     IsEnabled="False"
+                     materialDesign:PasswordBoxAssist.Password="{Binding CurrentInputs.Password, Mode=TwoWay}"
                      Style="{StaticResource MaterialDesignOutlinedRevealPasswordBox}"/>
 
         <!--Facility-->
-        <CheckBox x:Name="CheckFacility"
-                  Grid.Column="0"
-                  Grid.Row="5"
-                  Margin="0,7,0,0"
-                  HorizontalAlignment="Center"
-                  Checked="CheckFacility_Toggled"
-                  Unchecked="CheckFacility_Toggled"/>
         <ComboBox x:Name="Facility"
                   Grid.Column="1"
                   Grid.Row="5"
                   Margin="0,7,0,0"
                   materialDesign:HintAssist.Hint="Facility"
-                  IsEnabled="False"
+                  SelectedItem="{Binding CurrentInputs.Facility, Mode=TwoWay}"
                   Style="{StaticResource MaterialDesignOutlinedComboBox}"
                   ItemsSource="{Binding Facilities}"/>
 
 
 
         <!--Rating-->
-        <CheckBox x:Name="CheckRating"
-                  Grid.Column="0"
-                  Grid.Row="6"
-                  Margin="0,7,0,0"
-                  HorizontalAlignment="Center"
-                  Checked="CheckRating_Toggled"
-                  Unchecked="CheckRating_Toggled"/>
         <ComboBox x:Name="Rating"
                   Grid.Column="1"
                   Grid.Row="6"
                   Margin="0,7,0,0"
                   materialDesign:HintAssist.Hint="Rating"
-                  IsEnabled="False"
+                  SelectedItem="{Binding CurrentInputs.Rating, Mode=TwoWay}"
                   Style="{StaticResource MaterialDesignOutlinedComboBox}"
                   ItemsSource="{Binding Ratings}"/>
 
 
 
         <!--Hoppie-->
-        <CheckBox x:Name="CheckHoppie"
-                  Grid.Column="0"
-                  Grid.Row="7"
-                  Margin="0,7,0,0"
-                  HorizontalAlignment="Center"
-                  Checked="CheckHoppie_Toggled"
-                  Unchecked="CheckHoppie_Toggled"/>
         <PasswordBox x:Name="Hoppie"
                      Grid.Column="1"
                      Grid.Row="7"
                      Margin="0,7,0,0"
                      materialDesign:HintAssist.Hint="Hoppie"
                      materialDesign:TextFieldAssist.HasClearButton="True"
-                     materialDesign:PasswordBoxAssist.Password="{Binding Password2, Mode=TwoWay}"
-                     IsEnabled="False"
+                     materialDesign:PasswordBoxAssist.Password="{Binding CurrentInputs.Hoppie, Mode=TwoWay}"
                      Style="{StaticResource MaterialDesignOutlinedRevealPasswordBox}"/>
 
         <materialDesign:Card Grid.Row="8"
@@ -211,28 +154,6 @@
                                                       VerticalAlignment="Center"
                                                       Checked="SoundsList_CurrentCellIsSelectedChanged"
                                                       Unchecked="SoundsList_CurrentCellIsSelectedChanged"/>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                                
-                                <DataGridTemplateColumn>
-                                    <DataGridTemplateColumn.Header>
-                                        <StackPanel>
-                                            <TextBlock Text="Enable all"
-                                                       HorizontalAlignment="Center"/>
-                                            <CheckBox x:Name="CheckEnableAllSounds"
-                                                      HorizontalAlignment="Center"
-                                                      Checked="CheckEnableAllSounds_Toggled"
-                                                      Unchecked="CheckEnableAllSounds_Toggled"/>
-                                        </StackPanel>
-                                    </DataGridTemplateColumn.Header>
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <CheckBox IsChecked="{Binding IsEnabled, Mode=TwoWay}"
-                                                      HorizontalAlignment="Center"
-                                                      VerticalAlignment="Center"
-                                                      Checked="SoundsList_CurrentCellIsEnabledChanged"
-                                                      Unchecked="SoundsList_CurrentCellIsEnabledChanged"/>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
@@ -301,27 +222,6 @@
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
                                 
-                                <DataGridTemplateColumn>
-                                    <DataGridTemplateColumn.Header>
-                                        <StackPanel>
-                                            <TextBlock Text="Enable all"
-                                                       HorizontalAlignment="Center"/>
-                                            <CheckBox x:Name="CheckEnableAllPlugins"
-                                                      HorizontalAlignment="Center"
-                                                      Checked="CheckEnableAllPlugins_Toggled"
-                                                      Unchecked="CheckEnableAllPlugins_Toggled"/>
-                                        </StackPanel>
-                                    </DataGridTemplateColumn.Header>
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <CheckBox IsChecked="{Binding IsEnabled, Mode=TwoWay}"
-                                                      HorizontalAlignment="Center"
-                                                      VerticalAlignment="Center"
-                                                      Checked="PluginsList_CurrentCellIsEnabledChanged"
-                                                      Unchecked="PluginsList_CurrentCellIsEnabledChanged"/>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
                                 <DataGridTextColumn Header="Pluginfile"
                                                     Binding="{Binding PluginPath}"/>
                             </DataGrid.Columns>
