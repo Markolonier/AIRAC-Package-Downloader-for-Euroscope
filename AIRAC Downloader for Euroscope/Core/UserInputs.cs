@@ -124,12 +124,13 @@ namespace AIRAC_Downloader_for_Euroscope.Core
                     }
                 }
             }
+
+
             public class Sound
             {
                 public string SoundPath { get; set; }
                 public int SoundType { get; set; }
             }
-
             private List<Sound> _sounds = new();
             public List<Sound> Sounds
             {
