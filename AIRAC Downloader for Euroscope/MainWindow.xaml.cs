@@ -55,20 +55,20 @@ namespace AIRAC_Downloader_for_Euroscope
                 EnqueueDisplayDialog($"Error while trying to check for new Github Releases\n\n{ex.Message}", true, DialogButtons.RetryClose, () => { GithubUpdate(); });
             }
             if (currentVersion.tag_name != SoftwareVersion && currentVersion != null)
+            {
+                EnqueueDisplayDialog($"A new version of the AIRAC Downloader for Euroscope is available!\nCurrent version: {SoftwareVersion}, latest version: {currentVersion.tag_name}.\n\nShould it be downloaded and installed now?\n\nGithub Release Notes:\n{currentVersion.body}", false, DialogButtons.YesNo,
+                () =>
                 {
-                    EnqueueDisplayDialog($"A new version of the AIRAC Downloader for Euroscope is available!\nCurrent version: {SoftwareVersion}, latest version: {currentVersion.tag_name}.\n\nShould it be downloaded and installed now?\n\nGithub Release Notes:\n{currentVersion.body}", false, DialogButtons.YesNo,
-                    () =>
+                    try
                     {
-                            try
-                            {
                         updater.DownloadUpdate();
                     }
-                            catch (Exception ex)
-                            {
-                                EnqueueDisplayDialog($"Error while trying to download the update:\n\n{ex.Message}", true, DialogButtons.Close);
+                    catch (Exception ex)
+                    {
+                        EnqueueDisplayDialog($"Error while trying to download the update:\n\n{ex.Message}", true, DialogButtons.Close);
+                    }
+                });
             }
-                        });
-        }
         }
 
         // This method checks if the necessary conditions for enabling the download button are met (a package is selected and a local folder is specified), and enables or disables the button accordingly. It also updates the text of the button to reflect the current package.
@@ -242,12 +242,7 @@ namespace AIRAC_Downloader_for_Euroscope
             // Load new Configs with current settings from the UI
             newConfig.thisES = EuroscopeSettigs.StoreInputs();
             newConfig.thisVCCS = VccsSettings.StoreInputs();
-
-
-            //AeroNav Setup
-            newConfig.thisAN.VACC = (string)AeroNavSettings.VACC.SelectedValue;
-            newConfig.thisAN.Package = (string)AeroNavSettings.Package.SelectedValue;
-            newConfig.thisAN.Folder = (string)AeroNavSettings.PackageFolder.Text;
+            newConfig.thisAN = AeroNavSettings.StoreInputs();
 
             ConfigControl.ExportIntoJson(newConfig);
         }
