@@ -30,7 +30,7 @@
                  Grid.Row="1"
                  Margin="0,7,0,0"
                  materialDesign:HintAssist.Hint="Nickname"
-                 Text="{Binding CurrentInputs.Nickname}"
+                 Text="{Binding CurrentInputs.Nickname, Mode=TwoWay}"
                  Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
         
         <!--G2A PTT-->
@@ -71,7 +71,7 @@
                   Grid.Row="4"
                   Margin="0,7,0,0"
                   materialDesign:HintAssist.Hint="Capture Mode"
-                  SelectedItem="{Binding CurrentInputs.CaptureMode}"
+                  SelectedItem="{Binding CurrentInputs.CaptureMode, Mode=TwoWay}"
                   Style="{StaticResource MaterialDesignOutlinedComboBox}"
                   ItemsSource="{Binding InputAudioAPIs}"/>
         
@@ -82,7 +82,7 @@
                   Grid.Row="5"
                   Margin="0,7,0,0"
                   materialDesign:HintAssist.Hint="Capture Device"
-                  SelectedItem="{Binding CurrentInputs.CaptureDevice}"
+                  SelectedItem="{Binding CurrentInputs.CaptureDevice, Mode=TwoWay}"
                   Style="{StaticResource MaterialDesignOutlinedComboBox}"
                   ItemsSource="{Binding InputAudioDevices}"/>
         
@@ -93,7 +93,7 @@
                   Grid.Row="6"
                   Margin="0,7,0,0"
                   materialDesign:HintAssist.Hint="Playback Mode"
-                  SelectedItem="{Binding CurrentInputs.PlaybackMode}"
+                  SelectedItem="{Binding CurrentInputs.PlaybackMode, Mode=TwoWay}"
                   Style="{StaticResource MaterialDesignOutlinedComboBox}"
                   ItemsSource="{Binding OutputAudioAPIs}"/>
         
@@ -104,7 +104,7 @@
                   Grid.Row="7"
                   Margin="0,7,0,0"
                   materialDesign:HintAssist.Hint="Playback Device"
-                  SelectedItem="{Binding CurrentInputs.PlaybackDevice}"
+                  SelectedItem="{Binding CurrentInputs.PlaybackDevice, Mode=TwoWay}"
                   Style="{StaticResource MaterialDesignOutlinedComboBox}"
                   ItemsSource="{Binding OutputAudioDevices}"/>
     </Grid>
