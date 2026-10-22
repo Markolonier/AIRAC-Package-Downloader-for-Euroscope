@@ -54,7 +54,7 @@ namespace AIRAC_Downloader_for_Euroscope
             {
                 EnqueueDisplayDialog($"Error while trying to check for new Github Releases\n\n{ex.Message}", true, DialogButtons.RetryClose, () => { GithubUpdate(); });
             }
-            if (currentVersion.tag_name != SoftwareVersion && currentVersion != null)
+            if (currentVersion != null && currentVersion.tag_name != SoftwareVersion)
             {
                 EnqueueDisplayDialog($"A new version of the AIRAC Downloader for Euroscope is available!\nCurrent version: {SoftwareVersion}, latest version: {currentVersion.tag_name}.\n\nShould it be downloaded and installed now?\n\nGithub Release Notes:\n{currentVersion.body}", false, DialogButtons.YesNo,
                 () =>
@@ -72,8 +72,9 @@ namespace AIRAC_Downloader_for_Euroscope
         }
 
         // This method checks if the necessary conditions for enabling the download button are met (a package is selected and a local folder is specified), and enables or disables the button accordingly. It also updates the text of the button to reflect the current package.
-        public void ToggleDownloadButton()
+        public async Task ToggleDownloadButton()
         {
+            await Task.Delay(200);
             if (AeroNavSettings.Package.SelectedIndex != -1 &&
                 !string.IsNullOrEmpty(AeroNavSettings.PackageFolder.Text))
             {
@@ -90,7 +91,7 @@ namespace AIRAC_Downloader_for_Euroscope
         private async void Download_Click(object sender, RoutedEventArgs e)
         {
             EnqueueDisplayDialog(text: "Please download the .zip-File into your default Download Folder. The rest will be done automatically", false, DialogButtons.Close);
-            DownloadWatcher downloader = new(ICAO: AeroNavSettings.availablePackages[AeroNavSettings.Package.SelectedIndex].ICAO,
+            DownloadProcess downloader = new(ICAO: AeroNavSettings.availablePackages[AeroNavSettings.Package.SelectedIndex].ICAO,
                 targetFolder: AeroNavSettings.PackageFolder.Text,
                 null,
                 null
@@ -105,6 +106,7 @@ namespace AIRAC_Downloader_for_Euroscope
             {
                 EnqueueDisplayDialog(ex.Message, true, DialogButtons.Close);
             }
+            downloader = null;
         }
 
         // ------------------------------------------------------------------
