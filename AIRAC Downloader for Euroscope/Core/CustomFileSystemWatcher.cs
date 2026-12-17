@@ -157,7 +157,8 @@ namespace AIRAC_Downloader_for_Euroscope.Core
 
         private static bool HasTemporaryDownloadFile(string zipPath) =>
             File.Exists(zipPath + ".part") ||
-            File.Exists(zipPath + ".crdownload");
+            File.Exists(zipPath + ".crdownload") ||
+            File.Exists(zipPath + ".tmp");
 
         /// <summary>
         /// Reads a file's metadata as a snapshot, returning false if the file no longer exists.
