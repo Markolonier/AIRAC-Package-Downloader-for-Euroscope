@@ -15,10 +15,10 @@ namespace AIRAC_Downloader_for_Euroscope.Core
         private static string currentVersion = "V1.2";
         //new Json Config File
         private static string JsonConfigFName = "AIRAC Downloader Configuration.json";
-        private static string JsonConfigPath = AppDomain.CurrentDomain.BaseDirectory + "\\" + JsonConfigFName;
+        private static string JsonConfigPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, JsonConfigFName);
         //old Config File
         private static string dotConfigFName= "AIRAC Downloader for Euroscope.dll.config";
-        private static string dotConfigPath = AppDomain.CurrentDomain.BaseDirectory + "\\" + dotConfigFName;
+        private static string dotConfigPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, dotConfigFName);
 
 
         //Class to be used for import and export of configs

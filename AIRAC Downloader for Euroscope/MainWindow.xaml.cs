@@ -291,8 +291,8 @@ namespace AIRAC_Downloader_for_Euroscope
                     // wait for the aero nav settings to load the vaccs and packages
                     await Task.Delay(500);
                 }
-                AeroNavSettings.VACC.SelectedValue = newConfig.thisAN.VACC != null ? newConfig.thisAN.VACC : string.Empty;
-                AeroNavSettings.Package.SelectedValue = newConfig.thisAN.Package != null ? newConfig.thisAN.Package : string.Empty;
+                AeroNavSettings.VACC.SelectedValue = newConfig.thisAN.VACC ?? string.Empty;
+                AeroNavSettings.Package.SelectedValue = newConfig.thisAN.Package ?? string.Empty;
                 AeroNavSettings.CurrentInputs.Folder = newConfig.thisAN.Folder ?? string.Empty;
             }
         }
