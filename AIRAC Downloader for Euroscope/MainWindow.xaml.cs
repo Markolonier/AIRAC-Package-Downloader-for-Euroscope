@@ -1,3 +1,4 @@
+using AIRAC_Downloader.Code.Core;
 using AIRAC_Downloader_for_Euroscope.Core;
 using MaterialDesignThemes.Wpf;
 using System.Collections.Concurrent;
@@ -91,22 +92,20 @@ namespace AIRAC_Downloader_for_Euroscope
         private async void Download_Click(object sender, RoutedEventArgs e)
         {
             EnqueueDisplayDialog(text: "Please download the .zip-File into your default Download Folder. The rest will be done automatically", false, DialogButtons.Close);
-            DownloadProcess downloader = new(ICAO: AeroNavSettings.availablePackages[AeroNavSettings.Package.SelectedIndex].ICAO,
+            DownloadAndExtract downloader = new(ICAO: AeroNavSettings.availablePackages[AeroNavSettings.Package.SelectedIndex].ICAO,
                 targetFolder: AeroNavSettings.PackageFolder.Text,
                 null,
                 null
             );
 
-            downloader.OpenBrowser();
             try
             {
-                await downloader.StartWatcher();
+                await Task.Run(() => downloader.ScanAndExtract());
             }
             catch (Exception ex)
             {
                 EnqueueDisplayDialog(ex.Message, true, DialogButtons.Close);
             }
-            downloader = null;
         }
 
         // ------------------------------------------------------------------
@@ -117,6 +116,7 @@ namespace AIRAC_Downloader_for_Euroscope
         // It sets the icon, text, button visibility, button content and button actions according to the data of the dialog that is being shown.
         private void ShowDisplayDialog()
         {
+
             if (!MainDialogHost.IsOpen && DisplayQueue.Count > 0)
             {
                 DisplayStruct displayData;
@@ -136,7 +136,7 @@ namespace AIRAC_Downloader_for_Euroscope
                     SecondaryDialogButtonAction = displayData.SecondaryButtonAction;
 
                     MainDialogHost.IsOpen = true;
-        }
+                }
             }
         }
 
