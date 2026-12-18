@@ -7,6 +7,8 @@ namespace AIRAC_Downloader_for_Euroscope.Core
     /// </summary>
     internal sealed class CustomFileSystemWatcher
     {
+        private const int DefaultPollingInterval = 500;
+
         private sealed record FileState(
             DateTime LastWriteUtc,
             long Length,
@@ -21,6 +23,24 @@ namespace AIRAC_Downloader_for_Euroscope.Core
         
         // Prevents multiple polling loops from running at the same time.
         private int _isRunning;
+
+        private static int _pollingInterval = 500;
+
+        public static int? PollingInterval {
+            get => _pollingInterval;
+            set
+            {
+                if ((value is not null) &&
+                    (value > 0))
+                {
+                    _pollingInterval = (int)value;
+                }
+                else
+                {
+                    _pollingInterval = DefaultPollingInterval;
+                }
+            }
+        }
 
         /// <summary>Raised when an existing file's timestamp or size changes.</summary>
         public event Action<string>? FileChanged;
@@ -75,7 +95,7 @@ namespace AIRAC_Downloader_for_Euroscope.Core
                     CheckFiles();
 
                     // Yield between scans rather than blocking the calling thread.
-                    await Task.Delay(500, cancellationToken).ConfigureAwait(false);
+                    await Task.Delay(_pollingInterval, cancellationToken).ConfigureAwait(false);
                 }
             }
             finally
