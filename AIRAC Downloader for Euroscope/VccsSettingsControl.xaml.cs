@@ -1,15 +1,9 @@
 ﻿using AIRAC_Downloader_for_Euroscope.Core;
-using MaterialDesignExtensions.Controls;
 using NAudio.CoreAudioApi;
-using NAudio.Wave;
-using NAudio.Wave.Asio;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 namespace AIRAC_Downloader_for_Euroscope
 {
     /// <summary>
