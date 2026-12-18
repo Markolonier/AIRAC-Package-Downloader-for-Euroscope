@@ -169,7 +169,7 @@ namespace AIRAC_Downloader_for_Euroscope
             };
             if(dialog.ShowDialog() == true)
             {
-                PackageFolder.Text = dialog.FolderName;
+                CurrentInputs.Folder = dialog.FolderName;
                 MainWindow.Instance?.ToggleDownloadButton();
             }
         }

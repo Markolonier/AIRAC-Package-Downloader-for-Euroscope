@@ -293,7 +293,7 @@ namespace AIRAC_Downloader_for_Euroscope
                 }
                 AeroNavSettings.VACC.SelectedValue = newConfig.thisAN.VACC != null ? newConfig.thisAN.VACC : string.Empty;
                 AeroNavSettings.Package.SelectedValue = newConfig.thisAN.Package != null ? newConfig.thisAN.Package : string.Empty;
-                AeroNavSettings.PackageFolder.Text = newConfig.thisAN.Folder != null ? newConfig.thisAN.Folder : string.Empty;
+                AeroNavSettings.CurrentInputs.Folder = newConfig.thisAN.Folder ?? string.Empty;
             }
         }
 
