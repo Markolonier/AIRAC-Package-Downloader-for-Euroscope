@@ -2,6 +2,7 @@ using AIRAC_Downloader.Code.Core;
 using AIRAC_Downloader_for_Euroscope.Core;
 using MaterialDesignThemes.Wpf;
 using System.Collections.Concurrent;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
@@ -101,6 +102,18 @@ namespace AIRAC_Downloader_for_Euroscope
             try
             {
                 await Task.Run(() => downloader.ScanAndExtract());
+                PackageInputs injectionSubject = new PackageInputs
+                {
+                    thisAN = AeroNavSettings.CurrentInputs,
+                    thisES = EuroscopeSettigs.CurrentInputs,
+                    thisVCCS = VccsSettings.CurrentInputs
+                };
+
+                Injector.InjectAllDatas(
+                    injectionSubject,
+                    Path.Combine(
+                        AeroNavSettings.CurrentInputs.Folder,
+                        AeroNavSettings.availablePackages[AeroNavSettings.Package.SelectedIndex].ICAO));
             }
             catch (Exception ex)
             {
