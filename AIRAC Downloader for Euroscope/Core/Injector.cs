@@ -5,38 +5,45 @@ namespace AIRAC_Downloader.Code.Core
 {
     public class Injector
     {
-        /// <summary>
-        /// Shows the Highest index of an keyWord in a prf file.
-        /// e.g.:
-        /// Plugins	Plugin0	\first.dll
-        /// Plugins	Plugin1	\first.dll
-        /// Plugins	Plugin2	\first.dll
-        /// will return 2
-        /// </summary>
-        /// <param name="content">String of the prf file</param>
-        /// <param name="keyWord">keyWord where the highest index is required of</param>
-        /// <returns>Int of the highest Keyword</returns>
-        private static int GetHighestIndex(string content, string keyWord)
+
+        enum EuroscopePrfArea
         {
+            ASRFastKeys,
+            Plugins,
+            RecentFiles,
+            Settings,
+            Sounds,
+            TeamSpeakVccs,
+            LastSession
+        }
 
-            //Splitting the content to receive ["0 \Link\to\first.dll", "1 \Link\to\second.dll", "2 \Link\to\third.dll"] need to parse the integer before the first whitespace
-            string[] Splits = content.Split(keyWord);
 
-            int Count = 0; // Highest number
-            int currentNum = 0; // number of current iteration
-            foreach (string Split in Splits)
+        private static Dictionary<(string, string), string> ParseEuroscopePrf(string ProfileFile)
+        {
+            Dictionary<(string, string), string> ParsedProfile = new();
+
+            if(!File.Exists(ProfileFile))
+                throw new FileNotFoundException(ProfileFile);
+
+            IEnumerable<string> lines = File.ReadLines(ProfileFile);
+            foreach(string line in lines)
             {
-                try
-                {
-                    // Splitting at the first Whitespace between the current Plugin Index and the Link to the DLL File. And parsing the Pluginindex into an integer
-                    currentNum = Int32.Parse(Split.Split("\t")[0]);
-                    if (currentNum > Count) Count = currentNum; //set the count if Plugin Index is higher
-                }
-                catch { } // Some Plugins contain e.g.: "Plugins Plugin0Display0 Ground Radar display" catching these. They are not relevant because they are always following a .dll path entry
+                string[] lineContent= line.Split("\t");
+                if (lineContent.ToList().Count != 3) throw new InvalidDataException($"{ProfileFile} has illegal line: {line}\nUnexpected or missing Whitespace");
+                ParsedProfile[(lineContent[0], lineContent[1])] = lineContent[2];
             }
 
-            return Count;
+            return ParsedProfile;
         }
+
+        private static void WriteToEuroScopePrf(string ProfileFile, Dictionary<(string, string), string> Content)
+        {
+            if (!File.Exists(ProfileFile)) throw new FileNotFoundException(ProfileFile);
+
+            File.WriteAllLines(ProfileFile, Content.Select(entry =>
+                $"{entry.Key.Item1}\t{entry.Key.Item2}\t{entry.Value}"));
+        }
+
 
         /// <summary>
         /// Injects all Data into the unpacked package
@@ -48,106 +55,102 @@ namespace AIRAC_Downloader.Code.Core
             //List of all Profiles
             string[] files = Directory.GetFiles(PackageFolder, "*.prf", SearchOption.AllDirectories);
 
-            
-            string GeneralProfileString = ""; //Content to be injected into all Profiles
-
-            //Add Euroscope Content to Profile content
-            GeneralProfileString += $"LastSession\tconnecttype\t0{Environment.NewLine}";
-            GeneralProfileString += $"LastSession\tserver\tAUTOMATIC{Environment.NewLine}";
-            
-            if (toInject.thisES.Sounds is not null && toInject.thisES.Sounds.Count > 0)
+            foreach(string file in files)
             {
-                foreach (var sound in toInject.thisES.Sounds)
+                Dictionary<(string, string), string> newProfileContent = ParseEuroscopePrf(file);
+
+
+                // Always to set
                 {
-                    GeneralProfileString += $"Sounds\tSound{sound.SoundType}\t{sound.SoundPath}{Environment.NewLine}";
+                    newProfileContent[(EuroscopePrfArea.LastSession.ToString(), "connecttype")] = "0";
+                    newProfileContent[(EuroscopePrfArea.LastSession.ToString(), "server")] = "AUTOMATIC";
                 }
-            }
-
-            if (toInject.thisES.Callsign is not null)
-            {
-                GeneralProfileString += $"LastSession\tcallsign\t{toInject.thisES.Callsign}{Environment.NewLine}";
-            }
-            if (toInject.thisES.Realname is not null)
-            {
-                GeneralProfileString += $"LastSession\trealname\t{toInject.thisES.Realname}{Environment.NewLine}";
-            }
-            if (toInject.thisES.Certificate is not null)
-            {
-                GeneralProfileString += $"LastSession\tcertificate\t{toInject.thisES.Certificate}{Environment.NewLine}";
-            }
-            if (toInject.thisES.Password is not null)
-            {
-                GeneralProfileString += $"LastSession\tpassword\t{toInject.thisES.Password}{Environment.NewLine}";
-            }
-            if (toInject.thisES.Facility is not null)
-            {
-                GeneralProfileString += $"LastSession\tfacility\t{toInject.thisES.Facility}{Environment.NewLine}";
-            }
-            if (toInject.thisES.Rating is not null)
-            {
-                GeneralProfileString += $"LastSession\trating\t{toInject.thisES.Rating}{Environment.NewLine}";
-            }
 
 
 
-            //VCCS Content
-            if (toInject.thisVCCS.Nickname is not null)
-            {
-                GeneralProfileString += $"TeamSpeakVccs\tTs3NickName\t{toInject.thisVCCS.Nickname}{Environment.NewLine}";
-            }
-            if (toInject.thisVCCS.G2Aptt != 0)
-            {
-                GeneralProfileString += $"TeamSpeakVccs\tTs3G2APtt\t{toInject.thisVCCS.G2Aptt}{Environment.NewLine}";
-            }
-            if (toInject.thisVCCS.G2Gptt != 0)
-            {
-                GeneralProfileString += $"TeamSpeakVccs\tTs3G2GPtt\t{toInject.thisVCCS.G2Gptt}{Environment.NewLine}";
-            }
-            if (toInject.thisVCCS.PlaybackMode is not null)
-            {
-                GeneralProfileString += $"TeamSpeakVccs\tPlaybackMode\t{toInject.thisVCCS.PlaybackMode}{Environment.NewLine}";
-            }
-            if (toInject.thisVCCS.PlaybackDevice is not null)
-            {
-                GeneralProfileString += $"TeamSpeakVccs\tPlaybackDevice\t{toInject.thisVCCS.PlaybackDevice}{Environment.NewLine}";
-            }
-            if (toInject.thisVCCS.CaptureMode is not null)
-            {
-                GeneralProfileString += $"TeamSpeakVccs\tCaptureMode\t{toInject.thisVCCS.CaptureMode}{Environment.NewLine}";
-            }
-            if (toInject.thisVCCS.CaptureDevice is not null)
-            {
-                GeneralProfileString += $"TeamSpeakVccs\tCaptureDevice\t{toInject.thisVCCS.CaptureDevice}{Environment.NewLine}";
-            }
-
-
-            //
-            // Plugins have an counting index. e.g.:
-            // Plugins Plugin0 \Link\to\first.dll
-            // Plugins Plugin1 \Link\to\second.dll
-            // Plugins Plugin2 \Link\to\third.dll
-            // Therefore there need to be a scan on a per profile basis for existing plugins.
-            foreach (string file in files)
-            {
-
-                string PerProfileString = GeneralProfileString;
-
-                //Add Plugins to PerProfileString if Plugins selected
-                if (toInject.thisES.Plugins is not null && toInject.thisES.Plugins.Count > 0)
+                // General EuroScope Setup
                 {
-                    string Content = File.ReadAllText(file);
+                    if (toInject.thisES.Callsign is not null)
+                        newProfileContent[(EuroscopePrfArea.LastSession.ToString(), "callsign")] = toInject.thisES.Callsign;
 
-                    int PluginsCount = GetHighestIndex(Content, "Plugins\tPlugin");
-                    
-                    foreach (string plugin in toInject.thisES.Plugins)
+                    if (toInject.thisES.Realname is not null)
+                        newProfileContent[(EuroscopePrfArea.LastSession.ToString(), "realname")] = toInject.thisES.Realname;
+
+                    if (toInject.thisES.Certificate is not null)
+                        newProfileContent[(EuroscopePrfArea.LastSession.ToString(), "certificate")] = toInject.thisES.Certificate;
+
+                    if (toInject.thisES.Password is not null)
+                        newProfileContent[(EuroscopePrfArea.LastSession.ToString(), "password")] = toInject.thisES.Password;
+
+                    if (toInject.thisES.Facility is not null)
+                        newProfileContent[(EuroscopePrfArea.LastSession.ToString(), "facility")] = toInject.thisES.Facility;
+
+                    if (toInject.thisES.Rating is not null)
+                        newProfileContent[(EuroscopePrfArea.LastSession.ToString(), "rating")] = toInject.thisES.Rating;
+
+                    if (toInject.thisES.Sounds is not null && toInject.thisES.Sounds.Count > 0)
                     {
-                        PluginsCount++;
-                        PerProfileString += $"Plugins\tPlugin{PluginsCount}\t{plugin}{Environment.NewLine}";
+                        foreach (var sound in toInject.thisES.Sounds)
+                        {
+                            newProfileContent[(EuroscopePrfArea.Sounds.ToString(), $"Sound{sound.SoundType}")] = sound.SoundPath;
+                        }
+                    }
+
+                    if (toInject.thisES.Plugins is not null && toInject.thisES.Plugins.Count > 0)
+                    {
+                        // gives the highest Plugin index in the prf file.
+                        // e.g.:
+                        // Plugins	Plugin0	\first.dll
+                        // Plugins	Plugin1	\first.dll
+                        // Plugins	Plugin2	\first.dll
+                        // will return 2
+                        // idk how. Go, ask AI!
+                        int highestPluginIndex = newProfileContent.Keys
+                            .Where(key => key.Item1 == EuroscopePrfArea.Plugins.ToString()
+                                && key.Item2.StartsWith("Plugin", StringComparison.Ordinal))
+                            .Select(key => key.Item2["Plugin".Length..])
+                            .Where(suffix => int.TryParse(suffix, out _))
+                            .Select(int.Parse)
+                            .DefaultIfEmpty(-1)
+                            .Max();
+                        foreach (string plugin in toInject.thisES.Plugins)
+                        {
+                            highestPluginIndex++;
+                            newProfileContent[(EuroscopePrfArea.Plugins.ToString(), $"Plugin{highestPluginIndex}")] = plugin;
+                        }
                     }
                 }
 
-                File.AppendAllText(file, PerProfileString);
 
+
+                // VCCS Content
+                {
+                    if (toInject.thisVCCS.Nickname is not null)
+                        newProfileContent[(EuroscopePrfArea.TeamSpeakVccs.ToString(), "Ts3NickName")] = toInject.thisVCCS.Nickname;
+
+                    if (toInject.thisVCCS.G2Aptt != 0)
+                        newProfileContent[(EuroscopePrfArea.TeamSpeakVccs.ToString(), "Ts3G2APtt")] = toInject.thisVCCS.G2Aptt.ToString();
+
+                    if (toInject.thisVCCS.G2Gptt != 0)
+                        newProfileContent[(EuroscopePrfArea.TeamSpeakVccs.ToString(), "Ts3G2GPtt")] = toInject.thisVCCS.G2Gptt.ToString();
+
+                    if (toInject.thisVCCS.PlaybackMode is not null)
+                        newProfileContent[(EuroscopePrfArea.TeamSpeakVccs.ToString(), "PlaybackMode")] = toInject.thisVCCS.PlaybackMode;
+
+                    if (toInject.thisVCCS.PlaybackDevice is not null)
+                        newProfileContent[(EuroscopePrfArea.TeamSpeakVccs.ToString(), "PlaybackDevice")] = toInject.thisVCCS.PlaybackDevice;
+
+                    if (toInject.thisVCCS.CaptureMode is not null)
+                        newProfileContent[(EuroscopePrfArea.TeamSpeakVccs.ToString(), "CaptureMode")] = toInject.thisVCCS.CaptureMode;
+
+                    if (toInject.thisVCCS.CaptureDevice is not null)
+                        newProfileContent[(EuroscopePrfArea.TeamSpeakVccs.ToString(), "CaptureDevice")] = toInject.thisVCCS.CaptureDevice;
+                }
+
+
+
+                // Write into PRF-File
+                WriteToEuroScopePrf(file, newProfileContent);
             }
 
 
