@@ -47,30 +47,41 @@ namespace AIRAC_Downloader_for_Euroscope
         private async void GithubUpdate()
         {
             GithubUpdater updater = new();
-            GithubUpdater.GithubRelease currentVersion = null;
+            //GithubUpdater.GithubRelease currentVersion = null;
             try
             {
-                currentVersion = await updater.CheckUpdates();
+                var release = await updater.CheckUpdates(SoftwareVersion, ReleaseChannel.PreRelease);
+                if (release is not null)
+                {
+                    string Dialog;
+                    if (release.IsPrerelease)
+                    {
+                        Dialog = $"A new BETA version of the AIRAC Downloader for Euroscope is available!\nCurrent version: {SoftwareVersion}, latest version: {release.TagName}.\n\nWould you like to download and install now?\n\nGithub release notes:\n{release.Body}";
+                    }
+                    else
+                    {
+                        Dialog = $"A new version of the AIRAC Downloader for Euroscope is available!\nCurrent version: {SoftwareVersion}, latest version: {release.TagName}.\n\nWould you like to download and install now?\n\nGithub release notes:\n{release.Body}";
+                    }
+                    EnqueueDisplayDialog(Dialog, false, DialogButtons.YesNo,
+                        async () =>
+                        {
+                            try
+                            {
+                                await updater.DownloadUpdate(release);
+                            }
+                            catch (Exception ex)
+                            {
+                                EnqueueDisplayDialog($"Error while trying to download the update:\n\n{ex.Message}", true, DialogButtons.Close);
+                            }
+                        });
+                }
             }
             catch (Exception ex)
             {
                 EnqueueDisplayDialog($"Error while trying to check for new Github Releases\n\n{ex.Message}", true, DialogButtons.RetryClose, () => { GithubUpdate(); });
             }
-            if (currentVersion != null && currentVersion.tag_name != SoftwareVersion)
-            {
-                EnqueueDisplayDialog($"A new version of the AIRAC Downloader for Euroscope is available!\nCurrent version: {SoftwareVersion}, latest version: {currentVersion.tag_name}.\n\nShould it be downloaded and installed now?\n\nGithub Release Notes:\n{currentVersion.body}", false, DialogButtons.YesNo,
-                () =>
-                {
-                    try
-                    {
-                        updater.DownloadUpdate();
-                    }
-                    catch (Exception ex)
-                    {
-                        EnqueueDisplayDialog($"Error while trying to download the update:\n\n{ex.Message}", true, DialogButtons.Close);
-                    }
-                });
-            }
+                
+
         }
 
         // This method checks if the necessary conditions for enabling the download button are met (a package is selected and a local folder is specified), and enables or disables the button accordingly. It also updates the text of the button to reflect the current package.
