@@ -1,8 +1,10 @@
-﻿using System;
+﻿using AIRAC_Downloader_for_Euroscope.Core;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -19,8 +21,18 @@ namespace AIRAC_Downloader_for_Euroscope
     /// <summary>
     /// Interaktionslogik für EuroscopeSettingsControl.xaml
     /// </summary>
-    public partial class EuroscopeSettingsControl : UserControl
+    public partial class EuroscopeSettingsControl : UserControl, INotifyPropertyChanged
     {
+        private PackageInputs.EuroscopeInputs currentInputs = new();
+        public PackageInputs.EuroscopeInputs CurrentInputs
+        {
+            get => currentInputs;
+            set
+            {
+                currentInputs = value;
+                OnPropertyChanged();
+            }
+        }
 
         //Custom Sounds
         public static List<string> SoundTypes { get; } = new()
@@ -102,6 +114,7 @@ namespace AIRAC_Downloader_for_Euroscope
             }
 
 
+
             private bool _isEnabled;
             public bool IsEnabled
             {
@@ -160,6 +173,76 @@ namespace AIRAC_Downloader_for_Euroscope
             DataContext = this;
         }
 
+        //INotifyPropertyChanged Implementation
+        public event PropertyChangedEventHandler? PropertyChanged;
+        private void OnPropertyChanged([CallerMemberName] string name = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        }
+
+
+        // --------------------------------------
+        // Methods to load and store inputs, also used to update the UI when loading new inputs
+        // --------------------------------------
+        // Load the inputs and Set PTT Key Object and PTT Buttons Content.
+        public async Task LoadInputs(PackageInputs.EuroscopeInputs inputs)
+        {
+            CurrentInputs = inputs;
+
+            // Update Sounds Datagrid with the values of CurrentInputs.Sounds
+            Sounds.Clear();
+            foreach (var sound in CurrentInputs.Sounds)
+            {
+                Sounds.Add(new SoundEntry()
+                {
+                    SoundType = SoundTypes[sound.SoundType + 1], // + 1 because Euroscope SoundTypes start counting at 1 and not 0
+                    SoundFile = sound.SoundPath,
+                    IsSelected = false
+                });
+            }
+
+            // Update Plugins Datagrid with the values of CurrentInputs.Plugins
+            Plugins.Clear();
+            foreach (var plugin in CurrentInputs.Plugins)
+            {
+                Plugins.Add(new PluginEntry()
+                {
+                    PluginPath = plugin,
+                    IsSelected = false
+                });
+            }
+        }
+
+        // Update CurrentInputs variable in regards of G2A and G2G PTT keys and return the inputs of the UI as a VccsInputs object.
+        public PackageInputs.EuroscopeInputs StoreInputs()
+        {
+            //Update Sounds
+            CurrentInputs.Sounds.Clear();
+            foreach (var sound in Sounds)
+            {
+                CurrentInputs.Sounds.Add(new PackageInputs.EuroscopeInputs.Sound()
+                {
+                    SoundType = SoundTypes.IndexOf(sound.SoundType) - 1, // - 1 because Euroscope SoundTypes start counting at 1 and not 0
+                    SoundPath = sound.SoundFile
+                });
+            }
+
+            //Update Plugins
+            CurrentInputs.Plugins.Clear();
+            foreach (var plugin in Plugins)
+            {
+                CurrentInputs.Plugins.Add(plugin.PluginPath);
+            }
+            return CurrentInputs;
+        }
+
+        private void PasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
+        {
+            if (sender == Password)
+                CurrentInputs.Password = Password.Password;
+            else if (sender == Hoppie)
+                CurrentInputs.Hoppie = Hoppie.Password;
+        }
 
         /// <summary>
         /// Checks if all checkboxes in the provided collection are checked, unchecked, or a mix of both.
@@ -197,70 +280,6 @@ namespace AIRAC_Downloader_for_Euroscope
                 return null;
             }
         }
-
-
-        // -------------------------------
-        // The following methods are for the checkboxes that enable/disable the corresponding TextBoxes in the Main Grid.
-        // They also call ChangedOne_Checked to update the state of the "Enable All" checkbox.
-        // -------------------------------
-
-        // This method lists all the checkboxes in the MainGrid and updates the "Enable All" checkbox based on their states.
-        private void ChangedOne_Checked()
-        {
-            //The named Grid, and not TabControl
-            var children = LogicalTreeHelper.GetChildren(MainGrid).OfType<FrameworkElement>().Where(e => e.Name != "CheckEnableAll");
-            CheckEnableAll.IsChecked = IsAllChecked(children);
-        }
-        
-        private void CheckCallsign_Toggled(object sender, RoutedEventArgs e)
-        {
-            Callsign.IsEnabled = CheckCallsign.IsChecked == true;
-            ChangedOne_Checked();
-        }
-        private void CheckRealName_Toggled(object sender, RoutedEventArgs e)
-        {
-            RealName.IsEnabled = CheckRealName.IsChecked == true;
-            ChangedOne_Checked();
-        }
-
-        private void CheckCertificate_Toggled(object sender, RoutedEventArgs e)
-        {
-            Certificate.IsEnabled = CheckCertificate.IsChecked == true;
-            ChangedOne_Checked();
-        }
-
-        private void CheckPassword_Toggled(object sender, RoutedEventArgs e)
-        {
-            Password.IsEnabled = CheckPassword.IsChecked == true;
-            ChangedOne_Checked();
-        }
-
-        private void CheckFacility_Toggled(object sender, RoutedEventArgs e)
-        {
-            Facility.IsEnabled = CheckFacility.IsChecked == true;
-            ChangedOne_Checked();
-        }
-
-        private void CheckRating_Toggled(object sender, RoutedEventArgs e)
-        {
-            Rating.IsEnabled = CheckRating.IsChecked == true;
-            ChangedOne_Checked();
-        }
-
-        private void CheckHoppie_Toggled(object sender, RoutedEventArgs e)
-        {
-            Hoppie.IsEnabled = CheckHoppie.IsChecked == true;
-            ChangedOne_Checked();
-        }
-
-        //Enables or disables all TextBoxes based on the state of the "Enable All" checkbox.
-        private void CheckEnableAll_Checked(object sender, RoutedEventArgs e)
-        {
-            CheckCallsign.IsChecked = CheckRealName.IsChecked = CheckCertificate.IsChecked = CheckPassword.IsChecked = CheckFacility.IsChecked = CheckRating.IsChecked = CheckHoppie.IsChecked = CheckEnableAll.IsChecked == true;
-        }
-
-
-
 
         // -------------------------------
         // Soundslist
@@ -324,72 +343,12 @@ namespace AIRAC_Downloader_for_Euroscope
                 sound.IsSelected = newValue;
         }
 
-
-        // -------------
-        // Enable Column
-        // -------------
-
-        private void Sound_UpdateEnableAllHeader()
-        {
-            int IsEnabledCount = 0;
-            foreach (SoundEntry sound in Sounds)
-            {
-                if (sound.IsEnabled)
-                {
-                    IsEnabledCount++;
-                }
-            }
-            if (IsEnabledCount == 0)
-            {
-                CheckEnableAllSounds.IsChecked = false;
-            }
-            else if (IsEnabledCount == Sounds.Count)
-            {
-                CheckEnableAllSounds.IsChecked = true;
-            }
-            else
-            {
-                CheckEnableAllSounds.IsChecked = null;
-            }
-        }
-
-        // If Datagrid Checkbox changes update corresponding SoundEntry and call Header Updater
-        private void SoundsList_CurrentCellIsEnabledChanged(object sender, EventArgs e)
-        {
-            var cb = sender as CheckBox;
-            if (cb == null)
-                return;
-
-            var entry = cb.DataContext as SoundEntry;
-            if (entry == null)
-                return;
-
-            // neuen Wert direkt übernehmen
-            entry.IsEnabled = cb.IsChecked == true;
-
-            // jetzt Header aktualisieren
-            Sound_UpdateEnableAllHeader();
-        }
-
-        //Update Cell Checkboxes when Header Checkbox clicked
-        private void CheckEnableAllSounds_Toggled(object sender, RoutedEventArgs e)
-        {
-            if (DataContext is not EuroscopeSettingsControl vm)
-                return;
-
-            bool newValue = ((CheckBox)sender).IsChecked == true;
-
-            foreach (var sound in vm.Sounds)
-                sound.IsEnabled = newValue;
-        }
-
         private void Click_RemoveSoundRow(object sender, RoutedEventArgs e)
         {
             var toRemove = Sounds.Where(s => s.IsSelected).ToList();
             foreach(var sound in toRemove)
                 Sounds.Remove(sound);
 
-            Sound_UpdateEnableAllHeader();
             Sound_UpdateSelectAllHeader();
         }
 
@@ -460,53 +419,6 @@ namespace AIRAC_Downloader_for_Euroscope
                 Plugin.IsSelected = newValue;
         }
 
-
-        // -------------
-        // Enable Column
-        // -------------
-
-        private void Plugin_UpdateEnableAllHeader()
-        {
-            int IsEnabledCount = 0;
-            foreach (PluginEntry Plugin in Plugins)
-            {
-                if (Plugin.IsEnabled)
-                {
-                    IsEnabledCount++;
-                }
-            }
-            if (IsEnabledCount == 0)
-            {
-                CheckEnableAllPlugins.IsChecked = false;
-            }
-            else if (IsEnabledCount == Plugins.Count)
-            {
-                CheckEnableAllPlugins.IsChecked = true;
-            }
-            else
-            {
-                CheckEnableAllPlugins.IsChecked = null;
-            }
-        }
-
-        // If Datagrid Checkbox changes update corresponding PluginEntry and call Header Updater
-        private void PluginsList_CurrentCellIsEnabledChanged(object sender, EventArgs e)
-        {
-            var cb = sender as CheckBox;
-            if (cb == null)
-                return;
-
-            var entry = cb.DataContext as PluginEntry;
-            if (entry == null)
-                return;
-
-            // neuen Wert direkt übernehmen
-            entry.IsEnabled = cb.IsChecked == true;
-
-            // jetzt Header aktualisieren
-            Plugin_UpdateEnableAllHeader();
-        }
-
         //Update Cell Checkboxes when Header Checkbox clicked
         private void CheckEnableAllPlugins_Toggled(object sender, RoutedEventArgs e)
         {
@@ -525,7 +437,6 @@ namespace AIRAC_Downloader_for_Euroscope
             foreach (var Plugin in toRemove)
                 Plugins.Remove(Plugin);
 
-            Plugin_UpdateEnableAllHeader();
             Plugin_UpdateSelectAllHeader();
         }
     }

@@ -1,7 +1,9 @@
 ﻿using AIRAC_Downloader_for_Euroscope.Core;
 using Microsoft.Win32;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -10,8 +12,19 @@ namespace AIRAC_Downloader_for_Euroscope
     /// <summary>
     /// Interaktionslogik für AeroNavSettingsControl.xaml
     /// </summary>
-    public partial class AeroNavSettingsControl : UserControl
+    public partial class AeroNavSettingsControl : UserControl, INotifyPropertyChanged
     {
+        private PackageInputs.AeroNavInputs _currentInputs = new();
+        public PackageInputs.AeroNavInputs CurrentInputs
+        {
+            get => _currentInputs;
+            set
+            {
+                _currentInputs = value;
+                OnPropertyChanged();
+
+            }
+        }
 
         private List<WebsiteScraper.VaccContent>? availableVaccs;
         public List<WebsiteScraper.PackageContent>? availablePackages { get; private set; }
@@ -26,33 +39,60 @@ namespace AIRAC_Downloader_for_Euroscope
             InitVaccList();
         }
 
+        //INotifyPropertyChanged Implementation
+        public event PropertyChangedEventHandler? PropertyChanged;
+        private void OnPropertyChanged([CallerMemberName] string name = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        }
 
+        // -----------------------------------
+        // Public methods to load and get the inputs, these are used by the MainWindow to pass the inputs to the UserControl and retrieve them when saving the config.
+        // -----------------------------------
+        public async Task LoadInputs(PackageInputs.AeroNavInputs inputs)
+        {
+            CurrentInputs = inputs;
+        }
+        public PackageInputs.AeroNavInputs StoreInputs()
+        {
+            return CurrentInputs;
+        }
+
+        // -----------------------------------
+        // Methods to initialize the DropDown Menues
+        // -----------------------------------
+
+        // This method initializes the VACC DropDown Menu, it retrieves the available VACCs from the website and populates the menu with them.
+        // It also tries to keep the currently selected item selected after refreshing the list.
+        // If there is an error while retrieving the VACCs, it shows a dialog with the error message and a retry button to try again.
         private async void InitVaccList()
         {
-            string currentItem = (string)VACC.SelectedValue;
-            VaccList.Clear();
-            
+            string currentItem = (string)VACC.SelectedValue; // Store the currently selected item to try to keep it selected after refreshing the list.
+            VaccList.Clear(); // Clear the list to avoid duplicates when refreshing.
+
+            // Get the available VACCs from the website and populate the menu with them.
             WebsiteScraper scraper = new();
             try
             {
-
                 availableVaccs = WebsiteScraper.GetVaccList();
                 if (availableVaccs != null)
                 {
-            foreach (var vACC in availableVaccs)
-            {
-                VaccList.Add(vACC.ICAO + " || " + vACC.VaccName);
-            }
+                    // Populate the menu with the available VACCs, the menu items are in the format "ICAO || VACC Name".
+                    foreach (var vACC in availableVaccs)
+                    {
+                        VaccList.Add(vACC.ICAO + " || " + vACC.VaccName);
+                    }
 
-            VACC.IsEnabled = true;
+                    // Enable the menu and try to reselect the currently selected item selected after refreshing the list, if there is no currently selected item, select the first one.
+                    VACC.IsEnabled = true;
                     if (currentItem != null)
-            {
-                VACC.SelectedValue = currentItem;
-            }
-            else { VACC.SelectedIndex = 0; }
-            changedVaccSelection(null, null);
-            VACC.SelectionChanged += changedVaccSelection;
-        }
+                    {
+                        VACC.SelectedValue = currentItem;
+                    }
+                    else { VACC.SelectedIndex = 0; }
+                    changedVaccSelection(null, null);
+                    VACC.SelectionChanged += changedVaccSelection;
+                }
             }
             catch (Exception ex)
             {
@@ -129,7 +169,7 @@ namespace AIRAC_Downloader_for_Euroscope
             };
             if(dialog.ShowDialog() == true)
             {
-                PackageFolder.Text = dialog.FolderName;
+                CurrentInputs.Folder = dialog.FolderName;
                 MainWindow.Instance?.ToggleDownloadButton();
             }
         }

@@ -9,7 +9,7 @@ public class KeyboardListener
     private static KeyboardListener? instance;
     private TaskCompletionSource<KeyResult>? keyTcs;
 
-    public readonly struct KeyResult
+    public class KeyResult
     {
         public uint Code { get; }
         public string Name { get; }
@@ -124,7 +124,7 @@ public class KeyboardListener
 
         string name = GetKeyName(code, isExtended);
 
-        return new KeyResult(code, name, isExtended);
+        return new KeyResult(scanCode, name, isExtended);
     }
 
     // -----------------------------------------------------

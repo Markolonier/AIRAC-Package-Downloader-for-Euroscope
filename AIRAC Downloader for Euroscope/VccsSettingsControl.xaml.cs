@@ -1,33 +1,45 @@
-﻿using NAudio.CoreAudioApi;
-using NAudio.Wave;
-using NAudio.Wave.Asio;
+﻿using AIRAC_Downloader_for_Euroscope.Core;
+using NAudio.CoreAudioApi;
 using System.Collections.ObjectModel;
-using System.Diagnostics;
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 namespace AIRAC_Downloader_for_Euroscope
 {
     /// <summary>
-    /// Interaktionslogik für VccsSettingsControl.xaml
+    /// Interactionlogic for VccsSettingsControl.xaml
     /// </summary>
-    public partial class VccsSettingsControl : UserControl
+    public partial class VccsSettingsControl : UserControl, INotifyPropertyChanged
     {
+        // Databinding Object for the UserControl, contains all the inputs for the VCCS package. When set, it updates the UI with the new values.
+        private PackageInputs.VccsInputs currentInputs = new();
+        public PackageInputs.VccsInputs CurrentInputs
+        {
+            get => currentInputs;
+            set
+            {
+                currentInputs = value;
+                OnPropertyChanged();
+            }
+        }
+
 
         public ObservableCollection<string> InputAudioDevices { get; set; } = new();
         public ObservableCollection<string> InputAudioAPIs { get; set; } = new()
         {
+            "",
             "Direct Sound",
             "Windows Audio Session"
         };
         public ObservableCollection<string> OutputAudioDevices { get; set; } = new();
         public ObservableCollection<string> OutputAudioAPIs { get; set; } = new()
         {
+            "",
             "Direct Sound",
             "Windows Audio Session"
         };
 
+        // Objects to store the PTT keys for G2A and G2G, when set, it updates the button content with the new key.
         public KeyboardListener.KeyResult? G2aPttKey { get; set; } = null;
         public KeyboardListener.KeyResult? G2gPttKey { get; set; } = null;
 
@@ -40,6 +52,7 @@ namespace AIRAC_Downloader_for_Euroscope
 
             //Parse and add Input Devices
             var inputDevices = enumerator.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active);
+            this.InputAudioDevices.Add(""); //Add empty entry for no selection
             foreach (var dev in inputDevices)
             {
                 this.InputAudioDevices.Add(dev.FriendlyName);
@@ -47,12 +60,51 @@ namespace AIRAC_Downloader_for_Euroscope
 
             //Parse and add Output Devices
             var outputDevices = enumerator.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active);
+            this.OutputAudioDevices.Add(""); //Add empty entry for no selection
             foreach (var dev in outputDevices)
             {
                 this.OutputAudioDevices.Add(dev.FriendlyName);
             }
         }
 
+
+        //INotifyPropertyChanged Implementation
+        public event PropertyChangedEventHandler? PropertyChanged;
+        private void OnPropertyChanged([CallerMemberName] string name = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        }
+
+
+        // --------------------------------------
+        // Methods to load and store inputs, also used to update the UI when loading new inputs
+        // --------------------------------------
+        // Load the inputs and Set PTT Key Object and PTT Buttons Content.
+        public async Task LoadInputs(PackageInputs.VccsInputs inputs)
+        {
+            CurrentInputs = inputs;
+
+            G2aPttKey = KeyboardListener.GetKeyFromCode(inputs.G2Aptt);
+            G2gPttKey = KeyboardListener.GetKeyFromCode(inputs.G2Gptt);
+            G2A.Content = (G2aPttKey != null ? $"G2A PTT: {G2aPttKey.Name}" : "G2A PTT: Not set");
+            G2G.Content = (G2gPttKey != null ? $"G2G PTT: {G2gPttKey.Name}" : "G2G PTT: Not set");
+        }
+
+        // Update CurrentInputs variable in regards of G2A and G2G PTT keys and return the inputs of the UI as a VccsInputs object.
+        public PackageInputs.VccsInputs StoreInputs()
+        {
+            CurrentInputs.G2Aptt = G2aPttKey?.Code ?? 0;
+            CurrentInputs.G2Gptt = G2gPttKey?.Code ?? 0;
+            return CurrentInputs;
+        }
+
+
+        // --------------------------------------
+        // Event Handlers for the PTT Buttons, opens a key listening dialog and updates the button content and the PTT Key Object with the new key.
+        // Also contains Event Handlers for the delete buttons, which reset the PTT Key Object and update the button content.
+        // --------------------------------------
+
+        // When the G2A or G2G button is clicked, it opens a key listening dialog and waits for the user to press a key. Once a key is pressed, it updates the corresponding PTT Key Object and the button content.
         private async void G2A_Click(object sender, System.Windows.RoutedEventArgs e)
         {
             G2A.Content = "Press a key for G2A PTT...";
@@ -61,11 +113,10 @@ namespace AIRAC_Downloader_for_Euroscope
                 G2aPttKey = newKey;
 
             if(G2aPttKey != null)
-                G2A.Content = $"G2A PTT: {G2aPttKey.Value.Name}";
+                G2A.Content = $"G2A PTT: {G2aPttKey.Name}";
             else
                 G2A.Content = "G2A PTT: Not set";
         }
-
         private async void G2G_Click(object sender, System.Windows.RoutedEventArgs e)
         {
             G2G.Content = "Press a key for G2G PTT...";
@@ -74,122 +125,21 @@ namespace AIRAC_Downloader_for_Euroscope
                 G2gPttKey = newKey;
 
             if (G2gPttKey != null)
-                G2G.Content = $"G2G PTT: {G2gPttKey.Value.Name}";
+                G2G.Content = $"G2G PTT: {G2gPttKey.Name}";
             else
                 G2G.Content = "G2G PTT: Not set";
         }
 
+        // When the delete button is clicked, it resets the corresponding PTT Key Object and updates the button content to "Not set".
         private void G2Adelete_Click(object sender, System.Windows.RoutedEventArgs e)
         {
             G2aPttKey = null;
             G2A.Content = "G2A PTT: Not set";
         }
-
         private void G2Gdelete_Click(object sender, System.Windows.RoutedEventArgs e)
         {
             G2gPttKey = null;
             G2G.Content = "G2G PTT: Not set";
-        }
-
-
-
-
-        /// <summary>
-        /// Checks if all checkboxes in the provided collection are checked, unchecked, or a mix of both.
-        /// </summary>
-        /// <param name="checkboxes">The collection of checkboxes to check.</param>
-        /// <returns>True if all are checked, false if all are unchecked, null if a mix.</returns>
-        private bool? IsAllChecked(IEnumerable<FrameworkElement> checkboxes)
-        {
-            int checkedCount = 0;
-            int checkBoxesCount = 0;
-
-            foreach (var chk in checkboxes)
-            {
-                var chkCast = chk as CheckBox;
-                if (chkCast != null && chkCast.IsChecked == true)
-                {
-                    checkedCount++;
-                }
-                if (chkCast != null)
-                {
-                    checkBoxesCount++;
-                }
-            }
-
-            if (checkedCount == 0)
-            {
-                return false;
-            }
-            else if (checkedCount == checkBoxesCount)
-            {
-                return true;
-            }
-            else
-            {
-                return null;
-            }
-        }
-
-
-        // -------------------------------
-        // The following methods are for the checkboxes that enable/disable the corresponding TextBoxes in the Main Grid.
-        // They also call ChangedOne_Checked to update the state of the "Enable All" checkbox.
-        // -------------------------------
-
-        // This method lists all the checkboxes in the MainGrid and updates the "Enable All" checkbox based on their states.
-        private void ChangedOne_Checked()
-        {
-            //The named Grid, and not TabControl
-            var children = LogicalTreeHelper.GetChildren(MainGrid).OfType<FrameworkElement>().Where(e => e.Name != "CheckEnableAll");
-            CheckEnableAll.IsChecked = IsAllChecked(children);
-        }
-
-        private void CheckNickname_Toggled(object sender, RoutedEventArgs e)
-        {
-            Nickname.IsEnabled = CheckNickname.IsChecked == true;
-            ChangedOne_Checked();
-        }
-        private void CheckG2A_Toggled(object sender, RoutedEventArgs e)
-        {
-            G2A.IsEnabled = G2Adelete.IsEnabled = CheckG2A.IsChecked == true;
-            ChangedOne_Checked();
-        }
-
-        private void CheckG2G_Toggled(object sender, RoutedEventArgs e)
-        {
-            G2G.IsEnabled = G2Gdelete.IsEnabled = CheckG2G.IsChecked == true;
-            ChangedOne_Checked();
-        }
-
-        private void CheckCaptureMode_Toggled(object sender, RoutedEventArgs e)
-        {
-            CaptureMode.IsEnabled = CheckCaptureMode.IsChecked == true;
-            ChangedOne_Checked();
-        }
-
-        private void CheckCaptureDevice_Toggled(object sender, RoutedEventArgs e)
-        {
-            CaptureDevice.IsEnabled = CheckCaptureDevice.IsChecked == true;
-            ChangedOne_Checked();
-        }
-
-        private void CheckPlaybackMode_Toggled(object sender, RoutedEventArgs e)
-        {
-            PlaybackMode.IsEnabled = CheckPlaybackMode.IsChecked == true;
-            ChangedOne_Checked();
-        }
-
-        private void CheckPlaybackDevice_Toggled(object sender, RoutedEventArgs e)
-        {
-            PlaybackDevice.IsEnabled = CheckPlaybackDevice.IsChecked == true;
-            ChangedOne_Checked();
-        }
-
-        //Enables or disables all TextBoxes based on the state of the "Enable All" checkbox.
-        private void CheckEnableAll_Checked(object sender, RoutedEventArgs e)
-        {
-            CheckNickname.IsChecked = CheckG2A.IsChecked = CheckG2G.IsChecked = CheckCaptureMode.IsChecked = CheckCaptureDevice.IsChecked = CheckPlaybackMode.IsChecked = CheckPlaybackDevice.IsChecked = CheckEnableAll.IsChecked == true;
         }
     }
 }
