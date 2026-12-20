@@ -1,4 +1,5 @@
-﻿using AIRAC_Downloader_for_Euroscope.Core;
+﻿using AIRAC_Downloader_for_Euroscope;
+using AIRAC_Downloader_for_Euroscope.Core;
 using System.IO;
 
 namespace AIRAC_Downloader.Code.Core
@@ -29,7 +30,7 @@ namespace AIRAC_Downloader.Code.Core
             foreach(string line in lines)
             {
                 string[] lineContent= line.Split("\t");
-                if (lineContent.ToList().Count != 3) throw new InvalidDataException($"{ProfileFile} has illegal line: {line}\nUnexpected or missing Whitespace");
+                if (lineContent.ToList().Count != 3) throw new InvalidDataException($"{ProfileFile} has illegal line: {line}\nUnexpected or missing Whitespace. 3 required");
                 ParsedProfile[(lineContent[0], lineContent[1])] = lineContent[2];
             }
 
@@ -70,23 +71,24 @@ namespace AIRAC_Downloader.Code.Core
 
                 // General EuroScope Setup
                 {
-                    if (toInject.thisES.Callsign is not null)
+                    if (toInject.thisES.Callsign is not null && !toInject.thisES.Callsign.IsWhiteSpace())
                         newProfileContent[(EuroscopePrfArea.LastSession.ToString(), "callsign")] = toInject.thisES.Callsign;
 
-                    if (toInject.thisES.Realname is not null)
+                    if (toInject.thisES.Realname is not null && !toInject.thisES.Realname.IsWhiteSpace())
                         newProfileContent[(EuroscopePrfArea.LastSession.ToString(), "realname")] = toInject.thisES.Realname;
 
-                    if (toInject.thisES.Certificate is not null)
+                    if (toInject.thisES.Certificate is not null && !toInject.thisES.Certificate.IsWhiteSpace())
                         newProfileContent[(EuroscopePrfArea.LastSession.ToString(), "certificate")] = toInject.thisES.Certificate;
 
-                    if (toInject.thisES.Password is not null)
+                    if (toInject.thisES.Password is not null && !toInject.thisES.Password.IsWhiteSpace())
                         newProfileContent[(EuroscopePrfArea.LastSession.ToString(), "password")] = toInject.thisES.Password;
 
-                    if (toInject.thisES.Facility is not null)
-                        newProfileContent[(EuroscopePrfArea.LastSession.ToString(), "facility")] = toInject.thisES.Facility;
+                    if (toInject.thisES.Facility is not null && !toInject.thisES.Facility.IsWhiteSpace())
+                        newProfileContent[(EuroscopePrfArea.LastSession.ToString(), "facility")] = MainWindow.Instance.EuroscopeSettigs.Facilities.IndexOf(toInject.thisES.Facility).ToString();
 
-                    if (toInject.thisES.Rating is not null)
-                        newProfileContent[(EuroscopePrfArea.LastSession.ToString(), "rating")] = toInject.thisES.Rating;
+
+                    if (toInject.thisES.Rating is not null && !toInject.thisES.Facility.IsWhiteSpace())
+                        newProfileContent[(EuroscopePrfArea.LastSession.ToString(), "rating")] = MainWindow.Instance.EuroscopeSettigs.Ratings.IndexOf(toInject.thisES.Rating).ToString();
 
                     if (toInject.thisES.Sounds is not null && toInject.thisES.Sounds.Count > 0)
                     {
@@ -125,7 +127,7 @@ namespace AIRAC_Downloader.Code.Core
 
                 // VCCS Content
                 {
-                    if (toInject.thisVCCS.Nickname is not null)
+                    if (toInject.thisVCCS.Nickname is not null && !toInject.thisVCCS.Nickname.IsWhiteSpace())
                         newProfileContent[(EuroscopePrfArea.TeamSpeakVccs.ToString(), "Ts3NickName")] = toInject.thisVCCS.Nickname;
 
                     if (toInject.thisVCCS.G2Aptt != 0)
@@ -134,16 +136,16 @@ namespace AIRAC_Downloader.Code.Core
                     if (toInject.thisVCCS.G2Gptt != 0)
                         newProfileContent[(EuroscopePrfArea.TeamSpeakVccs.ToString(), "Ts3G2GPtt")] = toInject.thisVCCS.G2Gptt.ToString();
 
-                    if (toInject.thisVCCS.PlaybackMode is not null)
+                    if (toInject.thisVCCS.PlaybackMode is not null && !toInject.thisVCCS.PlaybackMode.IsWhiteSpace())
                         newProfileContent[(EuroscopePrfArea.TeamSpeakVccs.ToString(), "PlaybackMode")] = toInject.thisVCCS.PlaybackMode;
 
-                    if (toInject.thisVCCS.PlaybackDevice is not null)
+                    if (toInject.thisVCCS.PlaybackDevice is not null && !toInject.thisVCCS.PlaybackDevice.IsWhiteSpace())
                         newProfileContent[(EuroscopePrfArea.TeamSpeakVccs.ToString(), "PlaybackDevice")] = toInject.thisVCCS.PlaybackDevice;
 
-                    if (toInject.thisVCCS.CaptureMode is not null)
+                    if (toInject.thisVCCS.CaptureMode is not null && !toInject.thisVCCS.CaptureMode.IsWhiteSpace())
                         newProfileContent[(EuroscopePrfArea.TeamSpeakVccs.ToString(), "CaptureMode")] = toInject.thisVCCS.CaptureMode;
 
-                    if (toInject.thisVCCS.CaptureDevice is not null)
+                    if (toInject.thisVCCS.CaptureDevice is not null && !toInject.thisVCCS.CaptureDevice.IsWhiteSpace())
                         newProfileContent[(EuroscopePrfArea.TeamSpeakVccs.ToString(), "CaptureDevice")] = toInject.thisVCCS.CaptureDevice;
                 }
 
@@ -166,9 +168,10 @@ namespace AIRAC_Downloader.Code.Core
                     if(Directory.GetFiles(folder).ToList().Exists(x => x.Contains("TopSkyCPDLChoppieCode")))
                     {
                         var template = Path.Combine(folder, "TopSkyCPDLChoppieCode.template.txt");
+                        var file = Path.Combine(folder, "TopSkyCPDLChoppieCode.txt");
                         if (File.Exists(template)) File.Delete(template);
 
-                        File.WriteAllText(template, toInject.thisES.Hoppie);
+                        File.WriteAllText(file, toInject.thisES.Hoppie);
 
                     }
                 }
