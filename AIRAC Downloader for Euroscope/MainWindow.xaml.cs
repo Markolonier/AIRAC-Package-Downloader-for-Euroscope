@@ -115,9 +115,9 @@ namespace AIRAC_Downloader_for_Euroscope
                 await Task.Run(() => downloader.ScanAndExtract());
                 PackageInputs injectionSubject = new PackageInputs
                 {
-                    thisAN = AeroNavSettings.CurrentInputs,
-                    thisES = EuroscopeSettigs.CurrentInputs,
-                    thisVCCS = VccsSettings.CurrentInputs
+                    thisAN = AeroNavSettings.StoreInputs(),
+                    thisES = EuroscopeSettigs.StoreInputs(),
+                    thisVCCS = VccsSettings.StoreInputs()
                 };
 
                 Injector.InjectAllDatas(
@@ -125,6 +125,8 @@ namespace AIRAC_Downloader_for_Euroscope
                     Path.Combine(
                         AeroNavSettings.CurrentInputs.Folder,
                         AeroNavSettings.availablePackages[AeroNavSettings.Package.SelectedIndex].ICAO));
+
+                EnqueueDisplayDialog($"Injection for {injectionSubject.thisAN.Package} complete", false, DialogButtons.Close);
             }
             catch (Exception ex)
             {
