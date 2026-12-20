@@ -236,6 +236,13 @@ namespace AIRAC_Downloader_for_Euroscope
             return CurrentInputs;
         }
 
+        private void PasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
+        {
+            if (sender == Password)
+                CurrentInputs.Password = Password.Password;
+            else if (sender == Hoppie)
+                CurrentInputs.Hoppie = Hoppie.Password;
+        }
 
         /// <summary>
         /// Checks if all checkboxes in the provided collection are checked, unchecked, or a mix of both.

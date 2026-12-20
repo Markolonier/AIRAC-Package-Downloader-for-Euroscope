@@ -59,7 +59,8 @@
                      materialDesign:HintAssist.Hint="Password"
                      materialDesign:TextFieldAssist.HasClearButton="True"
                      materialDesign:PasswordBoxAssist.Password="{Binding CurrentInputs.Password, Mode=TwoWay}"
-                     Style="{StaticResource MaterialDesignOutlinedRevealPasswordBox}"/>
+                     Style="{StaticResource MaterialDesignOutlinedRevealPasswordBox}"
+                     PasswordChanged="PasswordBox_PasswordChanged"/>
 
         <!--Facility-->
         <ComboBox x:Name="Facility"
@@ -93,7 +94,8 @@
                      materialDesign:HintAssist.Hint="Hoppie"
                      materialDesign:TextFieldAssist.HasClearButton="True"
                      materialDesign:PasswordBoxAssist.Password="{Binding CurrentInputs.Hoppie, Mode=TwoWay}"
-                     Style="{StaticResource MaterialDesignOutlinedRevealPasswordBox}"/>
+                     Style="{StaticResource MaterialDesignOutlinedRevealPasswordBox}"
+                     PasswordChanged="PasswordBox_PasswordChanged"/>
 
         <materialDesign:Card Grid.Row="8"
                              Grid.Column="0"
