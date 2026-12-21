@@ -268,6 +268,7 @@ namespace AIRAC_Downloader_for_Euroscope.Core
                 {
                     Directory.Delete(stagingFolder, recursive: true);
                 }
+                throw;
             }
         }
 
