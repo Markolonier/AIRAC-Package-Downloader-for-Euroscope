@@ -1,10 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace AIRAC_Downloader_for_Euroscope.Code.Core
+namespace AIRAC_Downloader_for_Euroscope.Core
 {
     internal class CurrentInstalledAirac
     {
@@ -32,7 +33,7 @@ namespace AIRAC_Downloader_for_Euroscope.Code.Core
 
             //Search for Windows Script Component file and return Filename as String
             var WindowsScriptComponents = Directory.GetFiles(path, "*.sct", SearchOption.TopDirectoryOnly);
-            if (WindowsScriptComponents.Length > 1) return ("n/a","n/a","n/a") ;
+            if (WindowsScriptComponents.Length ==  0) return ("n/a","n/a","n/a") ;
             string WindowsScriptComponent = WindowsScriptComponents[0];
 
             //Format Filename to Create List with Data

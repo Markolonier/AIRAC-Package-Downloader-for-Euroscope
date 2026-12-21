@@ -1,0 +1,111 @@
+﻿<UserControl x:Class="AIRAC_Downloader_for_Euroscope.VccsSettingsControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:AIRAC_Downloader_for_Euroscope"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <Grid x:Name="MainGrid" Margin="10">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!--Nickname-->
+        <TextBox x:Name="Nickname"
+                 Grid.Column="0"
+                 Grid.ColumnSpan="2"
+                 Grid.Row="1"
+                 Margin="0,7,0,0"
+                 materialDesign:HintAssist.Hint="Nickname"
+                 Text="{Binding CurrentInputs.Nickname, Mode=TwoWay}"
+                 Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
+        
+        <!--G2A PTT-->
+        <Button x:Name="G2A"
+                Content="G2A PTT: Not set"
+                Grid.Column="0"
+                Grid.Row="2"
+                Margin="0,7,0,0"
+                Click="G2A_Click"/>
+        <Button x:Name="G2Adelete"
+                Grid.Column="1"
+                Grid.Row="2"
+                Margin="7,7,0,0"
+                Click="G2Adelete_Click">
+            <materialDesign:PackIcon Kind="Bin"/>
+        </Button>
+        
+
+        <!--G2G PTT-->
+        <Button x:Name="G2G"
+                Content="G2G PTT: Not set"
+                Grid.Column="0"
+                Grid.Row="3"
+                Margin="0,7,0,0"
+                Click="G2G_Click"/>
+        <Button x:Name="G2Gdelete"
+                Grid.Column="1"
+                Grid.Row="3"
+                Margin="7,7,0,0"
+                Click="G2Gdelete_Click">
+            <materialDesign:PackIcon Kind="Bin"/>
+        </Button>
+
+        <!--Capture Mode-->
+        <ComboBox x:Name="CaptureMode"
+                  Grid.Column="0"
+                  Grid.ColumnSpan="2"
+                  Grid.Row="4"
+                  Margin="0,7,0,0"
+                  materialDesign:HintAssist.Hint="Capture Mode"
+                  SelectedItem="{Binding CurrentInputs.CaptureMode, Mode=TwoWay}"
+                  Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                  ItemsSource="{Binding InputAudioAPIs}"/>
+        
+        <!--Capture Device-->
+        <ComboBox x:Name="CaptureDevice"
+                  Grid.Column="0"
+                  Grid.ColumnSpan="2"
+                  Grid.Row="5"
+                  Margin="0,7,0,0"
+                  materialDesign:HintAssist.Hint="Capture Device"
+                  SelectedItem="{Binding CurrentInputs.CaptureDevice, Mode=TwoWay}"
+                  Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                  ItemsSource="{Binding InputAudioDevices}"/>
+        
+        <!--Playback Mode-->
+        <ComboBox x:Name="PlaybackMode"
+                  Grid.Column="0"
+                  Grid.ColumnSpan="2"
+                  Grid.Row="6"
+                  Margin="0,7,0,0"
+                  materialDesign:HintAssist.Hint="Playback Mode"
+                  SelectedItem="{Binding CurrentInputs.PlaybackMode, Mode=TwoWay}"
+                  Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                  ItemsSource="{Binding OutputAudioAPIs}"/>
+        
+        <!--Playback Device-->
+        <ComboBox x:Name="PlaybackDevice"
+                  Grid.Column="0"
+                  Grid.ColumnSpan="2"
+                  Grid.Row="7"
+                  Margin="0,7,0,0"
+                  materialDesign:HintAssist.Hint="Playback Device"
+                  SelectedItem="{Binding CurrentInputs.PlaybackDevice, Mode=TwoWay}"
+                  Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                  ItemsSource="{Binding OutputAudioDevices}"/>
+    </Grid>
+</UserControl>

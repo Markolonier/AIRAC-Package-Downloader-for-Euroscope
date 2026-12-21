@@ -1,101 +1,35 @@
 ﻿using System.Configuration;
 using System.Diagnostics;
 using System.DirectoryServices.ActiveDirectory;
+using System.IO;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace AIRAC_Downloader_for_Euroscope.Code.Core
+namespace AIRAC_Downloader_for_Euroscope.Core
 {
     public class ConfigControl
     {
         //Version of current Json Config File
-        private static string currentVersion = "V1.1";
+        private static string currentVersion = "V1.2";
         //new Json Config File
         private static string JsonConfigFName = "AIRAC Downloader Configuration.json";
-        private static string JsonConfigPath = Application.StartupPath + "\\" + JsonConfigFName;
+        private static string JsonConfigPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, JsonConfigFName);
         //old Config File
         private static string dotConfigFName= "AIRAC Downloader for Euroscope.dll.config";
-        private static string dotConfigPath = Application.StartupPath + "\\" + dotConfigFName;
+        private static string dotConfigPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, dotConfigFName);
 
 
         //Class to be used for import and export of configs
         public class Config
         {
-            public Euroscope thisES { get; set; } = new();
-            public VCCS thisVCCS { get; set; } = new();
-            public AeroNav thisAN { get; set; } = new();
+            public PackageInputs.EuroscopeInputs thisES { get; set; } = new();
+            public PackageInputs.VccsInputs thisVCCS { get; set; } = new();
+            public PackageInputs.AeroNavInputs thisAN { get; set; } = new();
             
-            
-            // 2 Constructors
-            public Config() { }
-            public Config(string? Version,
-                string? Callsign, string? Realname, string? Certificate, string? Password, string? Facility, string? Rating, string? Hoppie, List<string>? Plugins, List<(string Sound, int Soundtypes)>? Sounds,
-                string? Nickname, uint G2Aptt, uint G2Gptt, string? CaptureMode, string? CaptureDevice, string? PlaybackMode, string? PlaybackDevice,
-                string? VACC, string? Package, string? Folder
-            )
-            {
-                this.Version =Version;
-
-                this.thisES.Callsign = Callsign;
-                this.thisES.Realname = Realname;
-                this.thisES.Certificate = Certificate;
-                this.thisES.Password = Password;
-                this.thisES.Facility = Facility;
-                this.thisES.Rating = Rating;
-                this.thisES.Hoppie = Hoppie;
-                this.thisES.Plugins = Plugins;
-                this.thisES.Sounds = Sounds;
-
-                this.thisVCCS.Nickname = Nickname;
-                this.thisVCCS.G2Aptt = G2Aptt;
-                this.thisVCCS.G2Gptt = G2Gptt;
-                this.thisVCCS.CaptureMode = CaptureMode;
-                this.thisVCCS.CaptureDevice = CaptureDevice;
-                this.thisVCCS.PlaybackMode = PlaybackMode;
-                this.thisVCCS.PlaybackDevice = PlaybackDevice;
-
-                this.thisAN.VACC = VACC;
-                this.thisAN.Package = Package;
-                this.thisAN.Folder = Folder;
-            }
-
             // Config Version
             public string Version { get; set; }
-
-            // Config main content
-            public class Euroscope
-            {
-
-                public string Callsign { get; set; }
-                public string Realname { get; set; }
-                public string Certificate { get; set; }
-                public string Password { get; set; }
-                public string Facility { get; set; }
-                public string Rating { get; set; }
-                public string Hoppie { get; set; }
-                public List<string> Plugins { get; set; } = [];
-                public List<(string Sound, int Soundtype)> Sounds { get; set; } = new List<(string Sound, int Soundtype)>();
-            }
-
-            public class VCCS
-            {
-                public string Nickname { get; set; }
-                public uint G2Aptt { get; set; }
-                public uint G2Gptt { get; set; }
-                public string CaptureMode { get; set; }
-                public string CaptureDevice { get; set; }
-                public string PlaybackMode { get; set; }
-                public string PlaybackDevice { get; set; }
-            }
-
-            public class AeroNav
-            {
-                public string VACC { get; set; }
-                public string Package { get; set; }
-                public string Folder { get; set; }
-            }
         }
 
         //
@@ -114,7 +48,7 @@ namespace AIRAC_Downloader_for_Euroscope.Code.Core
         /// Creates a Json File to Safe current Userinputs
         /// </summary>
         /// <param name="datas">The filled ConfigControl.Config Class to be safed</param>
-        public void ExportIntoJson(Config datas)
+        public static void ExportIntoJson(Config datas)
         {
             string path = JsonConfigPath;
             datas.Version = currentVersion;
@@ -159,12 +93,12 @@ namespace AIRAC_Downloader_for_Euroscope.Code.Core
         /// Checks if a deprecated Config File or older Version exists
         /// </summary>
         /// <returns>Boolean if Config is old</returns>
-        public bool ExistsOldConfig()
+        public static bool ExistsOldConfig()
         {
             //old .conf config files
-            string[] oldConfigFiles = Directory.GetFiles(Application.StartupPath, dotConfigFName, SearchOption.TopDirectoryOnly);
+            string[] oldConfigFiles = Directory.GetFiles(AppDomain.CurrentDomain.BaseDirectory, dotConfigFName, SearchOption.TopDirectoryOnly);
             //old .json config files
-            string[] oldVersion = Directory.GetFiles(Application.StartupPath, JsonConfigFName, SearchOption.TopDirectoryOnly);
+            string[] oldVersion = Directory.GetFiles(AppDomain.CurrentDomain.BaseDirectory, JsonConfigFName, SearchOption.TopDirectoryOnly);
             
             //check for old version and return true
             if (oldConfigFiles.Length > 0)
@@ -184,7 +118,7 @@ namespace AIRAC_Downloader_for_Euroscope.Code.Core
         /// <summary>
         /// Detects old Config Files or old versions and updates automatically to the most current version
         /// </summary>
-        public void UpdateOldConfigs()
+        public static void UpdateOldConfigs()
         {
             string[] configs = [];
             if (File.Exists(dotConfigFName))
@@ -235,15 +169,27 @@ namespace AIRAC_Downloader_for_Euroscope.Code.Core
 
                 if(GetSetting("sound1_cb", "s1_tb") is not null)
                 {
-                    updatedConfig.thisES.Sounds.Add(new(GetSetting("sound1_cb", "s1_tb"), Int32.Parse(GetSetting("sound1_cb", "sound_dd_1"))));
+                    PackageInputs.EuroscopeInputs.Sound sound1 = new();
+                    sound1.SoundPath = GetSetting("sound1_cb", "s1_tb");
+                    sound1.SoundType = Int32.Parse(GetSetting("sound1_cb", "sound_dd_1"));
+
+                    updatedConfig.thisES.Sounds.Add(sound1);
                 }
                 if (GetSetting("sound2_cb", "s2_tb") is not null)
                 {
-                    updatedConfig.thisES.Sounds.Add((GetSetting("sound2_cb", "s2_tb"), Int32.Parse(GetSetting("sound2_cb", "sound_dd_2"))));
+                    PackageInputs.EuroscopeInputs.Sound sound2 = new();
+                    sound2.SoundPath = GetSetting("sound2_cb", "s2_tb");
+                    sound2.SoundType = Int32.Parse(GetSetting("sound2_cb", "sound_dd_2"));
+
+                    updatedConfig.thisES.Sounds.Add(sound2);
                 }
                 if (GetSetting("sound3_cb", "s3_tb") is not null)
                 {
-                    updatedConfig.thisES.Sounds.Add((GetSetting("sound3_cb", "s3_tb"), Int32.Parse(GetSetting("sound3_cb", "sound_dd_3"))));
+                    PackageInputs.EuroscopeInputs.Sound sound3 = new();
+                    sound3.SoundPath = GetSetting("sound3_cb", "s3_tb");
+                    sound3.SoundType = Int32.Parse(GetSetting("sound3_cb", "sound_dd_3"));
+
+                    updatedConfig.thisES.Sounds.Add(sound3);
                 }
 
 
@@ -267,7 +213,69 @@ namespace AIRAC_Downloader_for_Euroscope.Code.Core
             }
             else
             {
-                throw new Exception("Config-version of Json file not supported");
+                string json = File.ReadAllText(configs[0]);
+                using JsonDocument doc = JsonDocument.Parse(json);
+                if (!doc.RootElement.TryGetProperty("Version", out var versionElement))
+                {
+                    throw new Exception("Config-version of Json file not supported");
+                }
+
+                string? version = versionElement.GetString();
+                if (version == "V1.1")
+                {
+                    OldConfigVersions.V1_1_PackageInputs? oldVersions = JsonSerializer.Deserialize<OldConfigVersions.V1_1_PackageInputs>(json, new JsonSerializerOptions
+                    {
+                        WriteIndented = true,
+                        IncludeFields = true,
+                        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+                    });
+                    if (oldVersions == null)
+                    {
+                        throw new Exception("Config-version of Json file not supported");
+                    }
+
+                    Config updatedConfig = new Config();
+                    updatedConfig.Version = currentVersion;
+                    //Euroscope Part
+                    var oldEs = oldVersions.thisES;
+                    var newEs = updatedConfig.thisES;
+                    if (oldEs != null && newEs != null)
+                    {
+                        newEs.Realname = oldEs.Realname;
+                        newEs.Callsign = oldEs.Callsign;
+                        newEs.Certificate = oldEs.Certificate;
+                        newEs.Password = oldEs.Password;
+                        newEs.Facility = oldEs.Facility;
+                        newEs.Rating = oldEs.Rating;
+                        newEs.Hoppie = oldEs.Hoppie;
+                        newEs.Plugins = oldEs.Plugins;
+                        newEs.Sounds = oldEs.Sounds?.Select(sound => new PackageInputs.EuroscopeInputs.Sound
+                        {
+                            SoundPath = sound.Sound,
+                            SoundType = sound.Soundtype
+                        }).ToList() ?? new List<PackageInputs.EuroscopeInputs.Sound>();
+                    }
+
+                    //Copy VCCS and AeroNav Part, because there were no changes in these parts
+                    updatedConfig.thisVCCS.Nickname = oldVersions.thisVCCS.Nickname;
+                    updatedConfig.thisVCCS.G2Aptt = oldVersions.thisVCCS.G2Aptt;
+                    updatedConfig.thisVCCS.G2Gptt = oldVersions.thisVCCS.G2Gptt;
+                    updatedConfig.thisVCCS.CaptureMode = oldVersions.thisVCCS.CaptureMode;
+                    updatedConfig.thisVCCS.CaptureDevice = oldVersions.thisVCCS.CaptureDevice;
+                    updatedConfig.thisVCCS.PlaybackMode = oldVersions.thisVCCS.PlaybackMode;
+                    updatedConfig.thisVCCS.PlaybackDevice = oldVersions.thisVCCS.PlaybackDevice;
+                    updatedConfig.thisAN.VACC = oldVersions.thisAN.VACC;
+                    updatedConfig.thisAN.Package = oldVersions.thisAN.Package;
+                    updatedConfig.thisAN.Folder = oldVersions.thisAN.Folder;
+
+                    //Serialize updatedConfig into Json and save to StartupPath
+                    ExportIntoJson(updatedConfig);
+
+                }
+                else
+                {
+                    throw new Exception("Config-version of Json file not supported");
+                }
             }
         }
     }
