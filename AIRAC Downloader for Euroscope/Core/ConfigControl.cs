@@ -14,11 +14,11 @@ namespace AIRAC_Downloader_for_Euroscope.Core
         //Version of current Json Config File
         private static string currentVersion = "V1.2";
         //new Json Config File
-        private static string JsonConfigFName = "AIRAC Downloader Configuration.json";
-        private static string JsonConfigPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, JsonConfigFName);
+        private static readonly string JsonConfigFName = "AIRAC Downloader Configuration.json";
+        private static readonly string JsonConfigPath = Path.Combine(Path.GetDirectoryName(Environment.ProcessPath), JsonConfigFName);
         //old Config File
-        private static string dotConfigFName= "AIRAC Downloader for Euroscope.dll.config";
-        private static string dotConfigPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, dotConfigFName);
+        private static readonly string dotConfigFName= "AIRAC Downloader for Euroscope.dll.config";
+        private static readonly string dotConfigPath = Path.Combine(Path.GetDirectoryName(Environment.ProcessPath), dotConfigFName);
 
 
         //Class to be used for import and export of configs
@@ -96,9 +96,16 @@ namespace AIRAC_Downloader_for_Euroscope.Core
         public static bool ExistsOldConfig()
         {
             //old .conf config files
-            string[] oldConfigFiles = Directory.GetFiles(AppDomain.CurrentDomain.BaseDirectory, dotConfigFName, SearchOption.TopDirectoryOnly);
+            string[] oldConfigFiles = Directory.GetFiles(
+                Path.GetDirectoryName(Environment.ProcessPath),
+                dotConfigFName,
+                SearchOption.TopDirectoryOnly);
+
             //old .json config files
-            string[] oldVersion = Directory.GetFiles(AppDomain.CurrentDomain.BaseDirectory, JsonConfigFName, SearchOption.TopDirectoryOnly);
+            string[] oldVersion = Directory.GetFiles(
+                Path.GetDirectoryName(Environment.ProcessPath),
+                JsonConfigFName,
+                SearchOption.TopDirectoryOnly);
             
             //check for old version and return true
             if (oldConfigFiles.Length > 0)
