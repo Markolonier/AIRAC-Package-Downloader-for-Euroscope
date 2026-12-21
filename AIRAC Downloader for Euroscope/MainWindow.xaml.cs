@@ -47,10 +47,10 @@ namespace AIRAC_Downloader_for_Euroscope
         private async void GithubUpdate()
         {
             GithubUpdater updater = new();
-            //GithubUpdater.GithubRelease currentVersion = null;
+
             try
             {
-                var release = await updater.CheckUpdates(SoftwareVersion, ReleaseChannel.PreRelease);
+                var release = await updater.CheckUpdates(SoftwareVersion, ReleaseChannel.Stable);
                 if (release is not null)
                 {
                     string Dialog;
