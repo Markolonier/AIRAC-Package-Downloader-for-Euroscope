@@ -1,7 +1,6 @@
 ﻿using AIRAC_Downloader_for_Euroscope;
 using AIRAC_Downloader_for_Euroscope.Core;
 using System.IO;
-using System.Windows.Controls;
 
 namespace AIRAC_Downloader.Code.Core
 {
