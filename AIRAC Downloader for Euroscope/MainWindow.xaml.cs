@@ -14,7 +14,7 @@ namespace AIRAC_Downloader_for_Euroscope
     /// </summary>
     public partial class MainWindow : Window
     {
-        private static readonly string SoftwareVersion = "v3.0.1";
+        private static readonly string SoftwareVersion = "v3.0.2";
         public static MainWindow Instance { get; private set; }
 
         public MainWindow()
