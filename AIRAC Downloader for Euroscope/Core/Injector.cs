@@ -1,6 +1,7 @@
 ﻿using AIRAC_Downloader_for_Euroscope;
 using AIRAC_Downloader_for_Euroscope.Core;
 using System.IO;
+using System.Windows.Controls;
 
 namespace AIRAC_Downloader.Code.Core
 {
@@ -29,9 +30,11 @@ namespace AIRAC_Downloader.Code.Core
             IEnumerable<string> lines = File.ReadLines(ProfileFile);
             foreach(string line in lines)
             {
-                string[] lineContent= line.Split("\t");
-                if (lineContent.ToList().Count != 3) throw new InvalidDataException($"{ProfileFile} has illegal line: {line}\nUnexpected or missing Whitespace. 3 required");
-                ParsedProfile[(lineContent[0], lineContent[1])] = lineContent[2];
+                if (!line.IsWhiteSpace())
+                {
+                    string[] lineContent = line.Split("\t");
+                    ParsedProfile[(lineContent[0], lineContent[1])] = String.Join(" ", lineContent, startIndex: 2, lineContent.ToList().Count - 2); //Some Values contain spaces
+                }
             }
 
             return ParsedProfile;
