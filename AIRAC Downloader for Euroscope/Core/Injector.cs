@@ -32,7 +32,7 @@ namespace AIRAC_Downloader.Code.Core
                 if (!line.IsWhiteSpace())
                 {
                     string[] lineContent = line.Split("\t");
-                    ParsedProfile[(lineContent[0], lineContent[1])] = String.Join(" ", lineContent, startIndex: 2, lineContent.ToList().Count - 2); //Some Values contain spaces
+                    ParsedProfile[(lineContent[0], lineContent[1])] = String.Join("\t", lineContent, startIndex: 2, lineContent.ToList().Count - 2); //Some Values contain spaces
                 }
             }
 
